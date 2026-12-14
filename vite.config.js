@@ -14,6 +14,7 @@ export default defineConfig({
         about: 'about.html',
         admin: 'admin.html',
         calendar: 'calendar.html',
+        adhkaar: 'adhkaar.html',
       },
     },
   },

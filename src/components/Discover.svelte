@@ -421,6 +421,12 @@
       </svg>
       <span>Calendar</span>
     </a>
+    <a href="/adhkaar.html" class="bnav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+      </svg>
+      <span>Adhkaar</span>
+    </a>
     <a href="/mysessions.html" class="bnav-item">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z"/>
@@ -1358,5 +1364,9 @@
   @media (min-width: 768px) {
     .sheet { border-radius: 24px; }
     .overlay { align-items: center; padding: 1rem; }
+  }
+
+  @media (max-width: 420px) {
+    .bnav-item { padding: .4rem .55rem; }
   }
 </style>
