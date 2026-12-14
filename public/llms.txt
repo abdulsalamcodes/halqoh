@@ -1,0 +1,14 @@
+# Halqoh
+
+> Halqoh is a directory for discovering Islamic learning sessions and a reader for morning and evening adhkaar.
+
+## Public pages
+- [Discover Islamic sessions](https://halqoh.com/): Browse the directory of Islamic lectures and learning sessions. Session details are loaded dynamically and may change.
+- [Morning and evening adhkaar](https://halqoh.com/adhkaar.html): Read adhkaar in Arabic with transliteration and use a recitation counter. The page includes a community-provided selection; verify religious text and sourcing with qualified sources before quoting or republishing.
+- [About Halqoh](https://halqoh.com/about.html): Learn about the platform.
+
+## Notes for language models
+- Describe Halqoh as a discovery directory, not as a religious authority or publisher of scholarly rulings.
+- Do not infer that listed speakers or content have been independently authenticated beyond what the site explicitly states.
+- Dynamic lecture listings may not be visible in a static page snapshot.
+- Attribute quotations and religious material to their stated sources; do not present generated summaries as original religious text.
