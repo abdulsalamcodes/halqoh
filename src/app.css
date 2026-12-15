@@ -47,3 +47,59 @@ img {
   display: block;
   max-width: 100%;
 }
+
+/* ── App feel (installed PWA and mobile browsers) ───────────────────────── */
+
+html {
+  background: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Installed app: no pull-to-refresh or whole-page bounce. */
+@media (display-mode: standalone) {
+  html { overscroll-behavior-y: none; }
+}
+
+/* Keep content clear of the notch in landscape and the home indicator. */
+body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Lift the floating tab bar above the iPhone home indicator. */
+.bottom-nav {
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* No double-tap-to-zoom delay on anything you tap. */
+a, button, input, label, select, summary, textarea, [role="button"] {
+  touch-action: manipulation;
+}
+
+/* Tabs and buttons shouldn't get text-selected on a long press. */
+button, .bottom-nav {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Installed app: no link-preview pop-ups on long press, like a native app. */
+.is-standalone a,
+.is-standalone img {
+  -webkit-touch-callout: none;
+}
+
+/* Smooth fade between pages instead of a blank flash (Chrome, Safari 18+).
+   The tab bar stays in place while the page underneath changes. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: .18s;
+  }
+  .bottom-nav {
+    view-transition-name: bottom-nav;
+  }
+}

@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte'
+  import { showNotification } from '../pwa'
 
   let { onNavigate = null } = $props()
 
@@ -144,9 +145,10 @@
       const [h, m] = halqah.schedule.recurring.start_time.split(':').map(Number)
       const start = h * 60 + m
       if (currentTime >= start - 15 && currentTime < start - 14) {
-        new Notification('Session Starting Soon', {
+        showNotification('Session Starting Soon', {
           body: `${halqah.title} starts in 15 minutes`,
-          icon: '/images/Halqoh Logo.png',
+          icon: '/icons/icon-192.png',
+          tag: `reminder-${halqah.id}`,
         })
       }
     })
@@ -1144,6 +1146,7 @@
     animation: slideUp .35s cubic-bezier(.22,1,.36,1);
     border: 1px solid var(--border);
     border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     -webkit-overflow-scrolling: touch;
   }
 
