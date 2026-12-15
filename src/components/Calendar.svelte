@@ -892,6 +892,7 @@
     animation: slideUp .32s cubic-bezier(.22,1,.36,1);
     border: 1px solid rgba(237,229,216,.08);
     border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     -webkit-overflow-scrolling: touch;
   }
   .sheet-handle {

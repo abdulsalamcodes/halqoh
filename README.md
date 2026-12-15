@@ -54,6 +54,24 @@ ADMIN_SESSION_SECRET=at-least-32-random-characters   # openssl rand -base64 48
   and what the public key may do. Run it after any database change.
 - `npm test` runs the admin API and link-safety tests.
 
+## Installable app (PWA)
+
+Halqoh installs to the home screen on Android and iPhone and opens like an app.
+
+- `public/manifest.webmanifest` describes the app (name, colours, icons, shortcuts).
+- `pwa/sw.js` is the service worker. `npm run build` fills in the file list and a
+  version hash and writes it to `dist/sw.js`. Pages, scripts and styles are cached
+  per build, so they open instantly and Adhkaar works offline. Session data from
+  Supabase is always fetched fresh, with the last copy kept only for offline use.
+  The admin page and the `/api/` routes are never cached.
+- After a deploy, open pages show a small "Refresh" prompt, and the next page
+  opened is the new version.
+- Icons, favicons and iOS launch screens are drawn by
+  `python3 scripts/generate-icons.py` (needs Pillow and NumPy).
+
+The service worker only runs in production builds (`npm run build && npm run preview`),
+not in `npm run dev`.
+
 ## Contributing
 
 If you've found a beneficial lecture that should be listed here, please contact us respectfully at abooubaydah01@gmail.com

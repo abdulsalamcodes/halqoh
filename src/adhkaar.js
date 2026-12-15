@@ -1,3 +1,4 @@
+import './pwa'
 import { mount } from 'svelte'
 import Adhkaar from './components/Adhkaar.svelte'
 import './app.css'
