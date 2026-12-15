@@ -12,7 +12,7 @@
  * - Live session data (Supabase) is always fetched from the network. The last
  *   good response is kept only as an offline fallback.
  * - Google Fonts are cached so the Arabic text keeps its typeface offline.
- * - The admin page is never cached.
+ * - The admin page and the server routes under /api/ are never cached.
  */
 
 const VERSION = '__HALQOH_VERSION__'
@@ -71,6 +71,8 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin === self.location.origin) {
     if (url.pathname === '/sw.js') return
+    // Server routes (the admin API) and the admin page always go to the network.
+    if (url.pathname.startsWith('/api/')) return
     if (isAdmin(url) || isAdmin(safeUrl(request.referrer))) return
 
     if (request.mode === 'navigate') {

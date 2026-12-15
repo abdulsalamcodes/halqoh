@@ -27,11 +27,12 @@
   const languages   = ['All Languages', 'yoruba', 'english', 'arabic', 'hausa', 'french']
   const days        = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
+  import { safeLink, ilikeValue } from '../lib/safe-url.js'
+
+  // The anon key is public by design. Row level security in Supabase limits
+  // it to reading published sessions (see supabase/migrations).
   const API_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
   const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ''
-
-  console.log('API_KEY:', API_KEY ? 'loaded' : 'missing')
-  console.log('SUPABASE_URL:', SUPABASE_URL)
 
   async function fetchHalqahs() {
     try {
@@ -156,7 +157,10 @@
 
   function getFilterParams() {
     const parts = []
-    if (searchQuery) parts.push(`or=(title.ilike.*${encodeURIComponent(searchQuery)}*,lecturer.ilike.*${encodeURIComponent(searchQuery)}*)`)
+    if (searchQuery) {
+      const q = ilikeValue(searchQuery)
+      parts.push(`or=(title.ilike.${q},lecturer.ilike.${q})`)
+    }
     if (selectedLanguage !== 'All Languages') parts.push(`language=eq.${encodeURIComponent(selectedLanguage)}`)
     return parts.join('&')
   }
@@ -503,8 +507,8 @@
             <div class="join-section">
               <p class="join-label">Join Links</p>
               <div class="join-links">
-                {#each selectedSession.schedule.onlineLinks as link}
-                  <a href={link.link} target="_blank" rel="noopener noreferrer" class="join-btn">
+                {#each selectedSession.schedule.onlineLinks.filter(l => safeLink(l.link)) as link}
+                  <a href={safeLink(link.link)} target="_blank" rel="noopener noreferrer" class="join-btn">
                     <span class="join-platform">{link.platform}</span>
                     <span>Join {link.platform} →</span>
                   </a>

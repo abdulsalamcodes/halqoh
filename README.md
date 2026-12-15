@@ -23,12 +23,36 @@ npm run build
 
 ## Environment Variables
 
-Create a `.env` file in the root directory:
+Copy `.env.example` to `.env` for local development. `npm run dev` serves the
+site and the admin API together.
+
+Public (built into the site's JavaScript, so anyone can read them):
 
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key_here
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
+
+Server only (used by the admin API in `api/`; never give these a `VITE_` prefix):
+
+```env
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_or_secret_key
+ADMIN_PASSWORD=at-least-12-characters
+ADMIN_SESSION_SECRET=at-least-32-random-characters   # openssl rand -base64 48
+```
+
+## Security
+
+- The public pages read sessions with the anon key. Row level security
+  (`supabase/migrations/`) limits that key to reading published sessions.
+- The admin page signs in and saves through serverless functions in `api/admin/`.
+  The password check, a signed HttpOnly session cookie, sign-in rate limiting
+  and input checks all run on the server, with the service key kept there.
+- `vercel.json` sets a Content Security Policy and other security headers.
+- `supabase/checks/security_check.sql` lists tables without row level security
+  and what the public key may do. Run it after any database change.
+- `npm test` runs the admin API and link-safety tests.
 
 ## Installable app (PWA)
 
@@ -39,7 +63,7 @@ Halqoh installs to the home screen on Android and iPhone and opens like an app.
   version hash and writes it to `dist/sw.js`. Pages, scripts and styles are cached
   per build, so they open instantly and Adhkaar works offline. Session data from
   Supabase is always fetched fresh, with the last copy kept only for offline use.
-  The admin page is never cached.
+  The admin page and the `/api/` routes are never cached.
 - After a deploy, open pages show a small "Refresh" prompt, and the next page
   opened is the new version.
 - Icons, favicons and iOS launch screens are drawn by

@@ -1,5 +1,6 @@
 <script>
   import { onMount } from 'svelte'
+  import { safeLink } from '../lib/safe-url.js'
 
   const API_KEY    = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
   const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ''
@@ -551,8 +552,8 @@
           <div class="join-section">
             <p class="join-label">Join Links</p>
             <div class="join-links">
-              {#each selectedSession.schedule.onlineLinks as link}
-                <a href={link.link} target="_blank" rel="noopener noreferrer" class="join-btn">
+              {#each selectedSession.schedule.onlineLinks.filter(l => safeLink(l.link)) as link}
+                <a href={safeLink(link.link)} target="_blank" rel="noopener noreferrer" class="join-btn">
                   <span class="join-platform">{link.platform}</span>
                   <span>Join {link.platform} →</span>
                 </a>
