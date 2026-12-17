@@ -160,8 +160,9 @@ function llmsTxt(id, extra) {
  * Adds SEO to an app: head tags at <!--ZAD:HEAD-->, crawler-readable
  * content at <!--ZAD:PRERENDER-->, and emits robots.txt, sitemap.xml,
  * llms.txt, manifest.webmanifest and favicon.svg at build time.
+ * `manifest` adds or overrides web-app manifest fields (e.g. shortcuts).
  */
-export function zadSite({ id, pages = ['/'], disallow = [], llms = '', prerender = '', jsonld = {} }) {
+export function zadSite({ id, pages = ['/'], disallow = [], llms = '', prerender = '', jsonld = {}, manifest = {} }) {
   const s = siteInfo(id)
   return {
     name: 'zad-site',
@@ -187,11 +188,14 @@ export function zadSite({ id, pages = ['/'], disallow = [], llms = '', prerender
           display: 'standalone',
           background_color: themeOf(id).bg,
           theme_color: themeOf(id).bg,
+          lang: 'en',
           icons: [
-            { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
-            { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-            { src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+            { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: '/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           ],
+          ...manifest,
         }, null, 2),
       }
       for (const [fileName, source] of Object.entries(files)) this.emitFile({ type: 'asset', fileName, source })

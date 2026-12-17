@@ -2,6 +2,7 @@
   import AppMark from '@zad/shared/AppMark.svelte'
   import AppSwitcher from '@zad/shared/AppSwitcher.svelte'
   import { onMount } from 'svelte'
+  import { safeLink } from '../lib/safe-url.js'
 
   let { onNavigate = null } = $props()
 
@@ -190,8 +191,8 @@
 
             {#if halqah.schedule?.onlineLinks?.length}
               <div class="links-row">
-                {#each halqah.schedule.onlineLinks.slice(0, 3) as link}
-                  <a href={link.link} target="_blank" rel="noopener noreferrer" class="link-pill">
+                {#each halqah.schedule.onlineLinks.filter(l => safeLink(l.link)).slice(0, 3) as link}
+                  <a href={safeLink(link.link)} target="_blank" rel="noopener noreferrer" class="link-pill">
                     {getPlatformLabel(link.platform)} →
                   </a>
                 {/each}

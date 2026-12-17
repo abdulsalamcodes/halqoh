@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { APPS, BRAND, ICONS, appUrl } from '../packages/shared/src/apps.js'
 import { faviconSvg, LIGHT } from '../packages/shared/vite.js'
+import { IOS_LAUNCH_SCREENS } from '../apps/halqah/pwa/vite-pwa.js'
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if (!existsSync(CHROME)) { console.error('Chrome not found; set CHROME=/path/to/chrome'); process.exit(1) }
@@ -92,6 +93,17 @@ function ogHtml(id) {
   </div></body></html>`
 }
 
+// Maskable icon: same tile, art shrunk into the 80% safe zone.
+const maskableHtml = (id, size) =>
+  `<!doctype html><html><head><style>*{margin:0}body{width:${size}px;height:${size}px;overflow:hidden;background:#2E6A55;display:grid;place-items:center}svg{display:block;width:${size * 0.8}px;height:${size * 0.8}px}</style></head><body>${faviconSvg(id, { rounded: false })}</body></html>`
+
+// iOS launch screen: paper, the app's tile in the middle, its name below.
+function splashHtml(id, w, h) {
+  const a = APPS.find(x => x.id === id)
+  const tile = Math.round(Math.min(w, h) * 0.22)
+  return `<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500&display=block" rel="stylesheet"><style>*{margin:0}body{width:${w}px;height:${h}px;overflow:hidden;background:#F4F1EA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${Math.round(tile * 0.28)}px;font-family:'IBM Plex Sans',sans-serif;color:#18201C}svg{display:block;width:${tile}px;height:${tile}px}p{font-size:${Math.round(tile * 0.26)}px;font-weight:500;letter-spacing:-.01em}</style></head><body>${faviconSvg(id)}<p>${a.name}</p></body></html>`
+}
+
 const iconHtml = (id, size) =>
   `<!doctype html><html><head><style>*{margin:0}body{width:${size}px;height:${size}px;overflow:hidden}svg{display:block;width:${size}px;height:${size}px}</style></head><body>${faviconSvg(id, { rounded: false })}</body></html>`
 
@@ -102,4 +114,10 @@ for (const id of ['home', ...APPS.map(a => a.id)].filter(id => !only.length || o
   shot(ogHtml(id), join(dir, 'og.png'), 1200, 630)
   shot(iconHtml(id, 180), join(dir, 'apple-touch-icon.png'), 180, 180)
   shot(iconHtml(id, 512), join(dir, 'icon-512.png'), 512, 512)
+  shot(iconHtml(id, 192), join(dir, 'icon-192.png'), 192, 192)
+  shot(maskableHtml(id, 512), join(dir, 'maskable-512.png'), 512, 512)
+  if (id === 'halqah') {
+    mkdirSync(join(dir, 'splash'), { recursive: true })
+    for (const [w, h] of IOS_LAUNCH_SCREENS) shot(splashHtml(id, w, h), join(dir, 'splash', `launch-${w}x${h}.png`), w, h)
+  }
 }

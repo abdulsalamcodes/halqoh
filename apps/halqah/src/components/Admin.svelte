@@ -1,16 +1,17 @@
 <script>
   import { onMount } from 'svelte'
 
-  const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'admin'
-  const API_KEY        = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
-  const SERVICE_KEY    = import.meta.env.VITE_SUPABASE_SERVICE_KEY || API_KEY
-  const SUPABASE_URL   = import.meta.env.VITE_SUPABASE_URL || ''
+  // Admin sign-in and every change go through the server (/api/admin/*).
+  // No password or database key is shipped to the browser.
+  const API = '/api/admin'
 
   const CATEGORIES = ['Quran Studies', 'Hadith Explanations', 'Islamic Law', 'Spirituality', 'Language', 'General']
   const LANGUAGES  = ['english', 'arabic', 'yoruba', 'hausa', 'french']
   const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   let authenticated  = $state(false)
+  let checkingAuth   = $state(true)
+  let signingIn      = $state(false)
   let password       = $state('')
   let loginError     = $state('')
   let sessions       = $state([])
@@ -35,56 +36,77 @@
 
   let form = $state(emptyForm())
 
+  // ── API helper ────────────────────────────────────────
+  class SignedOut extends Error {}
+
+  async function api(path, { method = 'GET', body } = {}) {
+    const headers = { 'Accept': 'application/json' }
+    if (method !== 'GET') headers['X-Halqoh-Admin'] = '1'
+    if (body !== undefined) headers['Content-Type'] = 'application/json'
+    const res = await fetch(API + path, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+    let data = null
+    try { data = await res.json() } catch {}
+    if (res.status === 401 && path !== '/login') {
+      authenticated = false
+      editing = null
+      deleteTarget = null
+      loginError = 'Your sign-in ended. Sign in again.'
+      throw new SignedOut()
+    }
+    if (!res.ok) throw new Error(data?.error || `Request failed (HTTP ${res.status})`)
+    return data
+  }
+
   // ── Auth ──────────────────────────────────────────────
-  function login() {
+  async function login() {
+    if (signingIn) return
     loginError = ''
-    if (password === ADMIN_PASSWORD) {
+    signingIn = true
+    try {
+      await api('/login', { method: 'POST', body: { password } })
+      password = ''
       authenticated = true
-      sessionStorage.setItem('adminAuth', ADMIN_PASSWORD)
       fetchSessions()
-    } else {
-      loginError = 'Incorrect password. Try again.'
+    } catch (e) {
+      loginError = e.message || 'Could not sign in. Try again.'
+    } finally {
+      signingIn = false
     }
   }
 
-  function logout() {
+  async function logout() {
+    try { await api('/logout', { method: 'POST' }) } catch {}
     authenticated = false
-    sessionStorage.removeItem('adminAuth')
+    sessions = []
     password = ''
   }
 
-  onMount(() => {
-    if (sessionStorage.getItem('adminAuth') === ADMIN_PASSWORD) {
-      authenticated = true
-      fetchSessions()
+  onMount(async () => {
+    // The old version kept the password in sessionStorage; clear it out.
+    try { sessionStorage.removeItem('adminAuth') } catch {}
+    try {
+      const me = await api('/me')
+      if (me?.authenticated) {
+        authenticated = true
+        fetchSessions()
+      }
+    } catch {} finally {
+      checkingAuth = false
     }
   })
-
-  // ── API helpers ───────────────────────────────────────
-  function readHeaders() {
-    return { 'apikey': API_KEY, 'Authorization': 'Bearer ' + API_KEY }
-  }
-
-  function writeHeaders() {
-    return {
-      'apikey': SERVICE_KEY,
-      'Authorization': 'Bearer ' + SERVICE_KEY,
-      'Content-Type': 'application/json',
-      'Prefer': 'return=representation',
-    }
-  }
 
   async function fetchSessions() {
     loading = true; errorMsg = ''
     try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/halqahs?order=created_at.desc`,
-        { headers: readHeaders() }
-      )
-      if (!res.ok) throw new Error('Failed to load sessions (HTTP ' + res.status + ')')
-      sessions = await res.json()
+      sessions = await api('/sessions')
     } catch (e) {
-      errorMsg = e.message
+      if (!(e instanceof SignedOut)) errorMsg = e.message
     } finally {
       loading = false
     }
@@ -159,23 +181,15 @@
     saving = true; errorMsg = ''
     try {
       const isNew = editing === 'new'
-      const url   = isNew
-        ? `${SUPABASE_URL}/rest/v1/halqahs`
-        : `${SUPABASE_URL}/rest/v1/halqahs?id=eq.${editing.id}`
-      const res = await fetch(url, {
-        method: isNew ? 'POST' : 'PATCH',
-        headers: writeHeaders(),
-        body: JSON.stringify(buildPayload()),
-      })
-      if (!res.ok) {
-        const txt = await res.text()
-        throw new Error(txt || 'Save failed')
-      }
+      await api(
+        isNew ? '/sessions' : `/sessions?id=${encodeURIComponent(editing.id)}`,
+        { method: isNew ? 'POST' : 'PATCH', body: buildPayload() }
+      )
       editing = null
       await fetchSessions()
       flash(isNew ? 'Session created!' : 'Session saved!')
     } catch (e) {
-      errorMsg = e.message
+      if (!(e instanceof SignedOut)) errorMsg = e.message
     } finally {
       saving = false
     }
@@ -185,18 +199,13 @@
     if (!deleteTarget) return
     saving = true; errorMsg = ''
     try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/halqahs?id=eq.${deleteTarget.id}`,
-        { method: 'DELETE', headers: writeHeaders() }
-      )
-      const body = res.headers.get('content-length') !== '0' ? await res.text() : ''
-      if (!res.ok) throw new Error(`Delete failed (${res.status}): ${body}`)
+      await api(`/sessions?id=${encodeURIComponent(deleteTarget.id)}`, { method: 'DELETE' })
       deleteTarget = null
       editing = null
       await fetchSessions()
       flash('Session deleted.')
     } catch (e) {
-      errorMsg = e.message
+      if (!(e instanceof SignedOut)) errorMsg = e.message
     } finally {
       saving = false
     }
@@ -206,14 +215,10 @@
     e.stopPropagation()
     const next = s.status === 'published' ? 'draft' : 'published'
     try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/halqahs?id=eq.${s.id}`,
-        { method: 'PATCH', headers: writeHeaders(), body: JSON.stringify({ status: next }) }
-      )
-      if (!res.ok) throw new Error('Update failed')
+      await api(`/sessions?id=${encodeURIComponent(s.id)}`, { method: 'PATCH', body: { status: next } })
       sessions = sessions.map(x => x.id === s.id ? { ...x, status: next } : x)
     } catch (e) {
-      errorMsg = e.message
+      if (!(e instanceof SignedOut)) errorMsg = e.message
     }
   }
 
@@ -239,7 +244,12 @@
 </script>
 
 <!-- ── LOGIN ──────────────────────────────────────────── -->
-{#if !authenticated}
+{#if checkingAuth}
+  <div class="login-wrap">
+    <div class="spinner"></div>
+  </div>
+
+{:else if !authenticated}
   <div class="login-wrap">
     <div class="login-card">
       <img src="/images/Halqoh Logo.png" alt="Halqah" class="login-logo" />
@@ -250,13 +260,16 @@
           class="field"
           type="password"
           placeholder="Password"
+          autocomplete="current-password"
           bind:value={password}
           autofocus
         />
         {#if loginError}
           <p class="form-error">{loginError}</p>
         {/if}
-        <button class="btn-primary" type="submit">Sign in</button>
+        <button class="btn-primary" type="submit" disabled={signingIn || !password}>
+          {signingIn ? 'Signing in…' : 'Sign in'}
+        </button>
       </form>
     </div>
   </div>

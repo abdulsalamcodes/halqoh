@@ -17,13 +17,14 @@
     "dev:adhkaar": "npm run dev -w @zad/adhkaar",
     "dev:planner": "npm run dev -w @zad/planner",
     "build": "npm run build --workspaces --if-present",
-    "images": "node scripts/brand-images.mjs"
+    "images": "node scripts/brand-images.mjs",
+    "test": "npm test --workspaces --if-present"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
     "@vitejs/plugin-legacy": "^8.0.1",
-    "svelte": "^5.55.4",
-    "terser": "^5.46.1",
-    "vite": "^8.0.8"
+    "svelte": "^5.61.0",
+    "terser": "^5.51.4",
+    "vite": "^8.4.3"
   }
 }

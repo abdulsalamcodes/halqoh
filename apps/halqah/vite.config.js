@@ -1,4 +1,5 @@
 import { zadConfig, zadSite } from '@zad/shared/vite'
+import { halqahAppHead, halqahServiceWorker } from './pwa/vite-pwa.js'
 
 const prerender = `
   <h1>Halqah — find Islamic lectures and halaqat</h1>
@@ -20,8 +21,18 @@ export default zadConfig({
     admin: 'admin.html',
   },
   plugins: [
+    halqahAppHead(),
+    halqahServiceWorker(),
     zadSite({
       id: 'halqah',
+      manifest: {
+        id: '/',
+        categories: ['education', 'lifestyle'],
+        shortcuts: [
+          { name: 'Calendar', short_name: 'Calendar', description: 'Today’s sessions', url: '/calendar.html', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Saved sessions', short_name: 'Saved', url: '/mysessions.html', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
+      },
       pages: ['/', '/calendar.html', '/about.html'],
       disallow: ['/admin.html', '/mysessions.html'],
       prerender,

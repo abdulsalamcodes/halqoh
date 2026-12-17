@@ -64,6 +64,7 @@
   function switchSession(s) {
     if (s === session) return
     session = s
+    editId = null
     loadProgress()
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -72,30 +73,135 @@
     try { navigator.vibrate?.(p) } catch {}
   }
 
-  async function countUp(item) {
-    const cur = counts[item.id] || 0
-    if (cur >= item.count) return
-    const next = cur + 1
-    counts = { ...counts, [item.id]: next }
-    saveProgress()
+  // Glide to the next unfinished dhikr.
+  function advance() {
+    setTimeout(() => {
+      const target = list.find(it => (counts[it.id] || 0) < it.count)
+      const el = target
+        ? document.getElementById('dk-' + target.id)
+        : document.getElementById('dk-complete')
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 450)
+  }
 
+  async function bump(item) {
     bumpId = null
     await tick()
     bumpId = item.id
+  }
 
-    if (next >= item.count) {
-      vibrate([18, 40, 18])
-      // Glide to the next unfinished dhikr.
-      setTimeout(() => {
-        const target = list.find(it => (counts[it.id] || 0) < it.count)
-        const el = target
-          ? document.getElementById('dk-' + target.id)
-          : document.getElementById('dk-complete')
-        el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      }, 450)
+  // Set an item's count directly (clamped to 0…target). Returns true when
+  // this change completed the dhikr.
+  function setCount(item, n) {
+    const prev = counts[item.id] || 0
+    const next = Math.max(0, Math.min(item.count, Math.floor(Number(n) || 0)))
+    if (next === prev) return false
+    if (next === 0) {
+      const { [item.id]: _, ...rest } = counts
+      counts = rest
     } else {
-      vibrate(8)
+      counts = { ...counts, [item.id]: next }
     }
+    saveProgress()
+    if (next >= item.count && prev < item.count) {
+      vibrate([18, 40, 18])
+      advance()
+      return true
+    }
+    return false
+  }
+
+  function countUp(item) {
+    const cur = counts[item.id] || 0
+    if (cur >= item.count) return
+    bump(item)
+    if (!setCount(item, cur + 1)) vibrate(8)
+  }
+
+  // ── Hold to count fast ─────────────────────────────────────
+  // Press and hold the counter: after a short pause it keeps counting,
+  // speeding up the longer you hold, and stops at the target. A quick tap
+  // still counts once, and moving the finger (scrolling) cancels the hold.
+  const HOLD_DELAY = 420
+  const MOVE_SLOP  = 10
+  let hold = null
+  let swallowClick = false
+
+  function holdStart(e, item) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    holdEnd()
+    swallowClick = false
+    hold = { item, id: e.pointerId, x: e.clientX, y: e.clientY, steps: 0, fired: false }
+    hold.timer = setTimeout(holdTick, HOLD_DELAY)
+  }
+
+  function holdTick() {
+    if (!hold) return
+    const { item } = hold
+    const cur = counts[item.id] || 0
+    if (cur >= item.count) return holdEnd()
+    hold.fired = true
+    hold.steps++
+    if (!setCount(item, cur + 1) && hold.steps % 10 === 0) vibrate(6)
+    if ((counts[item.id] || 0) >= item.count) return holdEnd()
+    // Starts at about 6 a second and settles near 30 a second.
+    hold.timer = setTimeout(holdTick, Math.max(32, 170 - hold.steps * 9))
+  }
+
+  function holdMove(e) {
+    if (!hold || e.pointerId !== hold.id) return
+    if (Math.abs(e.clientX - hold.x) > MOVE_SLOP || Math.abs(e.clientY - hold.y) > MOVE_SLOP) holdEnd()
+  }
+
+  function holdEnd() {
+    if (!hold) return
+    clearTimeout(hold.timer)
+    if (hold.fired) {
+      // The release after a hold shouldn't also count as a tap.
+      swallowClick = true
+      setTimeout(() => { swallowClick = false }, 400)
+    }
+    hold = null
+  }
+
+  function onCounterClick(item) {
+    if (swallowClick) { swallowClick = false; return }
+    countUp(item)
+  }
+
+  // ── Set the count / mark done ─────────────────────────────
+  let editId    = $state(null)
+  let editValue = $state('')
+
+  function openEditor(item) {
+    if (editId === item.id) return closeEditor()
+    editId = item.id
+    editValue = String(counts[item.id] || 0)
+  }
+
+  function closeEditor() {
+    editId = null
+  }
+
+  function applyEdit(e, item) {
+    e.preventDefault()
+    const n = parseInt(editValue, 10)
+    closeEditor()
+    if (Number.isNaN(n)) return
+    if (setCount(item, n)) return
+    bump(item)
+    tick().then(() => document.querySelector(`#dk-${item.id} .counter`)?.focus({ preventScroll: true }))
+  }
+
+  function markDone(item) {
+    closeEditor()
+    bump(item)
+    setCount(item, item.count)
+  }
+
+  function focusSelect(node) {
+    node.focus({ preventScroll: true })
+    node.select()
   }
 
   function resetItem(item) {
@@ -127,6 +233,7 @@
 
   function onKey(e) {
     if (showPrefs) { if (e.key === 'Escape') showPrefs = false; return }
+    if (editId) { if (e.key === 'Escape') closeEditor(); return }
     // Space / Enter counts the current dhikr on desktop.
     if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) {
       const item = list.find(it => it.id === nextId)
@@ -143,7 +250,7 @@
     pruneOld()
     loadProgress()
     const t = setInterval(() => { quoteIdx = (quoteIdx + 1) % INTRO_QUOTES.length }, 9000)
-    return () => clearInterval(t)
+    return () => { clearInterval(t); holdEnd() }
   })
 </script>
 
@@ -238,9 +345,21 @@
             <span class="num">{i + 1}</span>
             {#if item.title}<span class="title">{item.title}</span>{/if}
             <span class="spacer"></span>
-            <span class="times" class:big={item.count >= 10}>
-              {item.count === 1 ? 'Once' : `×${item.count}`}
-            </span>
+            {#if item.count === 1}
+              <span class="times">Once</span>
+            {:else}
+              <button
+                class="times times-btn"
+                class:big={item.count >= 10}
+                class:open={editId === item.id}
+                onclick={() => openEditor(item)}
+                aria-expanded={editId === item.id}
+                aria-label="Recite {item.count} times. Set your count or mark as done"
+              >
+                ×{item.count}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>
+              </button>
+            {/if}
           </div>
 
           <p class="arabic" lang="ar" dir="rtl" style="font-size:{prefs.fontSize}px">{item.arabic}</p>
@@ -255,13 +374,41 @@
             <p class="count-note">{item.countNote}</p>
           {/if}
 
+          {#if editId === item.id}
+            <form class="setter" onsubmit={e => applyEdit(e, item)}>
+              <label class="setter-field">
+                <span class="setter-label">Counted</span>
+                <input
+                  type="number" inputmode="numeric" pattern="[0-9]*"
+                  min="0" max={item.count}
+                  bind:value={editValue}
+                  use:focusSelect
+                  aria-label="How many you've counted, out of {item.count}"
+                />
+                <span class="of">/ {item.count}</span>
+              </label>
+              <button type="submit" class="setter-save">Set</button>
+              <div class="setter-links">
+                {#if !done}
+                  <button type="button" class="link" onclick={() => markDone(item)}>Mark all done</button>
+                {/if}
+                <button type="button" class="link" onclick={closeEditor}>Cancel</button>
+              </div>
+            </form>
+          {:else}
           <div class="card-foot">
             <button
               class="counter"
               class:bump={bumpId === item.id}
-              onclick={() => countUp(item)}
+              onclick={() => onCounterClick(item)}
+              onpointerdown={e => !done && holdStart(e, item)}
+              onpointermove={holdMove}
+              onpointerup={holdEnd}
+              onpointercancel={holdEnd}
+              onpointerleave={holdEnd}
+              oncontextmenu={e => e.preventDefault()}
               disabled={done}
-              aria-label={done ? 'Completed' : `Count, ${c} of ${item.count}`}
+              aria-label={done ? 'Completed' : item.count === 1 ? 'Mark as read' : `Count, ${c} of ${item.count}. Hold to count faster`}
             >
               <span class="counter-fill" style="width:{(c / item.count) * 100}%"></span>
               <span class="counter-text">
@@ -271,7 +418,7 @@
                 {:else if item.count === 1}
                   Tap when read
                 {:else}
-                  <span class="tap-hint">Tap to count</span>
+                  <span class="tap-hint">Tap or hold</span>
                   <strong>{c}</strong><span class="of">/ {item.count}</span>
                 {/if}
               </span>
@@ -282,6 +429,7 @@
               </button>
             {/if}
           </div>
+          {/if}
         </li>
       {/each}
     </ol>
@@ -563,9 +711,21 @@
     background: rgba(24, 32, 28, 0.06); color: rgba(24, 32, 28, 0.6);
   }
   .times.big { background: var(--accent-dim); color: var(--accent); }
+  .times-btn {
+    display: inline-flex; align-items: center; gap: .3rem;
+    border: 1px solid transparent; font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color .2s, background .2s;
+  }
+  .times-btn svg { width: 11px; height: 11px; opacity: .55; transition: opacity .2s; }
+  .times-btn:hover svg, .times-btn.open svg { opacity: 1; }
+  .times-btn.open { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .times-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .arabic {
-    font-family: var(--font-ar);
+    /* Amiri is loaded with only ۝ in it, so it draws the ayah marks and
+       every other letter falls through to Plex. */
+    font-family: 'Amiri', var(--font-ar);
     line-height: 2.2; color: var(--ink);
     text-align: right; white-space: pre-line;
     word-spacing: .05em;
@@ -592,6 +752,7 @@
     color: var(--ink);
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation; user-select: none;
+    -webkit-user-select: none; -webkit-touch-callout: none;
     transition: transform .1s, border-color .3s;
   }
   .counter:not(:disabled):active { transform: scale(.98); }
@@ -624,6 +785,42 @@
   }
   .reset-one svg { width: 18px; height: 18px; }
   .reset-one:hover { color: var(--ink); }
+
+  /* ── Set the count ── */
+  .setter {
+    display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem;
+    animation: fadeUp .25s ease both;
+  }
+  .setter-field {
+    flex: 1; min-width: 0; min-height: 56px;
+    display: flex; align-items: center; gap: .5rem;
+    padding: 0 1rem; border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    background: var(--paper-raised);
+  }
+  .setter-label { font-size: .78rem; color: var(--ink-2); }
+  .setter-field input {
+    flex: 1; min-width: 0; width: 100%;
+    border: none; background: none; outline: none;
+    color: var(--accent); text-align: right;
+    font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .setter-field input::-webkit-outer-spin-button,
+  .setter-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .setter-field .of { color: var(--ink-3); font-size: .85rem; }
+  .setter-save {
+    min-width: 72px; border-radius: 14px; border: none;
+    background: var(--accent); color: var(--paper);
+    font-weight: 600; font-size: .9rem;
+  }
+  .setter-save:active { transform: scale(.97); }
+  .setter-links {
+    flex-basis: 100%;
+    display: flex; justify-content: center; gap: 1.5rem;
+    padding-top: .15rem;
+  }
+  .setter-links .link { padding: .35rem .25rem; }
 
   /* ── Completion ── */
   .complete { margin-top: 2rem; text-align: center; scroll-margin: 120px; }
@@ -763,6 +960,9 @@
   }
   @media (max-width: 380px) {
     .ring { width: 78px; height: 78px; }
+  }
+  @media (max-width: 350px) {
+    .setter-label { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
