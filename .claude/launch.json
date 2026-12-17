@@ -2,10 +2,40 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "zad",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5170
+    },
+    {
       "name": "halqah",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev:halqah"
+      ],
       "port": 5173
+    },
+    {
+      "name": "adhkaar",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:adhkaar"
+      ],
+      "port": 5176
+    },
+    {
+      "name": "planner",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:planner"
+      ],
+      "port": 5175
     }
   ]
 }

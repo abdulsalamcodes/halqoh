@@ -1,0 +1,4 @@
+/* Halqah uses the shared Zad design system. */
+@import '@zad/shared/zad.css';
+
+body { overscroll-behavior-y: none; }

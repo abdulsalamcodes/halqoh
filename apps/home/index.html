@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!--ZAD:HEAD-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/" aria-label="Zad home">
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l8.5 8.5-8.5 8.5L3.5 12z"/><path d="M6 6h12v12H6z"/><circle cx="12" cy="12" r="1.8"/></svg>
+        <span class="brand-name">Zad</span>
+        <span class="brand-ar" lang="ar">زاد</span>
+      </a>
+      <p class="today mono" id="today" aria-live="off"></p>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <h1 id="title">Small apps for<br /> a Muslim’s <span>day.</span></h1>
+        <p class="lead">Free. No sign-up. No ads. Tap one to begin.</p>
+      </section>
+
+      <nav class="index" aria-label="Zad apps">
+        <ol class="rows"><!--ZAD:APPS--></ol>
+      </nav>
+
+      <ul class="tenets" aria-label="Every Zad app is">
+        <li>Free, always</li>
+        <li>No account</li>
+        <li>No ads</li>
+        <li>Stays on your phone</li>
+      </ul>
+
+      <section class="why" aria-labelledby="why-h">
+        <figure class="ayah">
+          <p lang="ar" dir="rtl">وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ</p>
+          <figcaption>“Take provision — and the best provision is taqwa.” <cite class="mono">Al-Baqarah 2:197</cite></figcaption>
+        </figure>
+        <div class="why-text">
+          <h2 id="why-h" class="mono">Why Zad</h2>
+          <p><span lang="ar">زاد</span> means <em>provision</em>: the small things you carry on a journey. Each app does one thing, opens instantly, and keeps your data with you.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot mono">
+      <span>zad.com.ng</span>
+      <span>Made for the Ummah</span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

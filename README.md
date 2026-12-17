@@ -1,41 +1,75 @@
-# Halqoh Vibes
+# Zad · زاد
 
-An Islamic audio lecture discovery platform built with Svelte.
+Small, free Muslim apps at **[zad.com.ng](https://zad.com.ng)**. No sign-up, no ads — open one, use it, come back anytime.
 
-## About
+| App | What it does | Address | Folder |
+|---|---|---|---|
+| Home | Directory of all apps | `zad.com.ng` | `apps/home` |
+| Halqah | Islamic lectures & halaqat, with a daily calendar | `halqah.zad.com.ng` | `apps/halqah` |
+| Adhkaar | Morning & evening adhkaar with a counter (offline) | `adhkaar.zad.com.ng` | `apps/adhkaar` |
+| Planner | Ramadan / ibadah planner in small daily portions (offline) | `planner.zad.com.ng` | `apps/planner` |
 
-Halqoh is a directory of curated Islamic knowledge sessions (halqoh/sittings) compiled for easy discovery by Muslims worldwide. The goal is simple: help people find authentic lectures from trusted scholars.
+## Layout
 
-We ask Allah to accept this effort as an act of Ibadah (worship).
+```
+apps/<name>/        one deployable app each (Vite + Svelte)
+packages/shared/    shared by every app
+  src/apps.js         the list of apps: names, colours, icons, addresses
+  src/AppSwitcher.svelte floating Zad button + app sheet (Adhkaar, Planner)
+  src/AppsSheet.svelte   the app sheet (also behind Halqah's "Apps" button)
+  src/zad.css       colours and base styles
+  src/sw.js           offline support
+  vite.js             zadConfig() + zadSite(): build setup and SEO
+scripts/brand-images.mjs   draws social cards and icons
+```
 
-## Getting Started
+`zadSite()` generates each app's SEO from `apps.js` at build time: title, description, canonical URL, Open Graph / Twitter tags, JSON-LD, plus `robots.txt`, `sitemap.xml`, `llms.txt`, `manifest.webmanifest` and `favicon.svg`. Pages also carry plain-HTML content for crawlers that don't run JavaScript.
+
+## Develop
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
+npm run dev           # every app at once; open http://localhost:5170
+npm run dev:home      # http://localhost:5170
+npm run dev:halqah    # http://localhost:5173
+npm run dev:adhkaar   # http://localhost:5176
+npm run dev:planner   # http://localhost:5175
+npm run build         # builds every app into apps/<name>/dist
+npm run images        # redraws og.png and icons (needs Google Chrome)
 ```
 
-## Environment Variables
+In development, links between apps point at the local ports above.
 
-Create a `.env` file in the root directory:
+Halqah reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from `.env` at the repo root.
 
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key_here
-```
+## Add an app
+
+1. Add an entry to `APPS` (and a port to `DEV_PORTS`) in `packages/shared/src/apps.js`.
+2. Copy `apps/adhkaar` as a starting point: `package.json` (rename), `vite.config.js` (port, `zadSite({ id })`), `index.html`, `src/main.js`.
+3. Add a `dev:<name>` script to the root `package.json`, then run `npm install` and `npm run images`.
+
+The home page and app switcher pick it up automatically.
+
+## Deploy (Vercel)
+
+Create one Vercel project per app from this repo:
+
+- **Root Directory:** `apps/<name>` (Vercel installs the workspace from the repo root).
+- Build settings come from each app's `vercel.json`.
+- **Domain:** `zad.com.ng` for `apps/home`, `<name>.zad.com.ng` for the others.
+- Halqah needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set in its project.
+
+DNS at your `.com.ng` registrar:
+
+| Type | Name | Value |
+|---|---|---|
+| A | `@` | `76.76.21.21` |
+| CNAME | `halqah` / `adhkaar` / `planner` | `cname.vercel-dns.com` |
+
+Any static host works too: run `npm run build` and serve `apps/<name>/dist`.
 
 ## Contributing
 
-If you've found a beneficial lecture that should be listed here, please contact us respectfully at abooubaydah01@gmail.com
+If you've found a beneficial lecture that should be listed in Halqah, please contact us respectfully at abooubaydah01@gmail.com
 
-## License
-
-Made with ❤️ for the Ummah
-
-May Allah reward you with Jannah 🏡
+Made for the Ummah.

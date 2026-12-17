@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin.html
-Disallow: /mysessions.html
-Disallow: /start.html
-
-Sitemap: https://halqoh.com/sitemap.xml

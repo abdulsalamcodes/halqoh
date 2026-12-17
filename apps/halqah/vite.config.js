@@ -1,0 +1,39 @@
+import { zadConfig, zadSite } from '@zad/shared/vite'
+
+const prerender = `
+  <h1>Halqah — find Islamic lectures and halaqat</h1>
+  <p>A free directory of Islamic lectures and halaqat from trusted teachers: Quran, tafsir, hadith, fiqh, aqeedah and more.</p>
+  <ul>
+    <li><a href="/">Discover</a> sessions by topic, teacher, day and place, online or in person.</li>
+    <li><a href="/calendar.html">Calendar</a>: a live day-by-day view of upcoming sessions.</li>
+    <li>Save sessions to your phone — no account needed.</li>
+  </ul>
+  <p><a href="/about.html">About Halqah</a></p>`
+
+export default zadConfig({
+  port: 5173,
+  input: {
+    index: 'index.html',
+    calendar: 'calendar.html',
+    mysessions: 'mysessions.html',
+    about: 'about.html',
+    admin: 'admin.html',
+  },
+  plugins: [
+    zadSite({
+      id: 'halqah',
+      pages: ['/', '/calendar.html', '/about.html'],
+      disallow: ['/admin.html', '/mysessions.html'],
+      prerender,
+      llms: `## Pages
+- [Discover](https://halqah.zad.com.ng/): browse the directory of Islamic lectures and halaqat. Listings load dynamically and change over time.
+- [Calendar](https://halqah.zad.com.ng/calendar.html): day-by-day view of upcoming sessions.
+- [About](https://halqah.zad.com.ng/about.html): about the directory.
+
+## Notes on Halqah
+- Halqah is a discovery directory, not a religious authority or publisher of scholarly rulings.
+- Do not infer that listed speakers or content have been independently authenticated beyond what the site states.
+- Dynamic listings may not appear in a static snapshot of the page.`,
+    }),
+  ],
+})

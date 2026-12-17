@@ -1,28 +1,24 @@
 {
-  "name": "halqoh",
+  "name": "zad",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "type": "module",
   "engines": {
     "node": ">=18"
   },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "node scripts/dev.mjs",
+    "dev:home": "npm run dev -w @zad/home",
+    "dev:halqah": "npm run dev -w @zad/halqah",
+    "dev:adhkaar": "npm run dev -w @zad/adhkaar",
+    "dev:planner": "npm run dev -w @zad/planner",
+    "build": "npm run build --workspaces --if-present",
+    "images": "node scripts/brand-images.mjs"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/abdulsalamcodes/halqoh.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/abdulsalamcodes/halqoh/issues"
-  },
-  "homepage": "https://github.com/abdulsalamcodes/halqoh#readme",
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
     "@vitejs/plugin-legacy": "^8.0.1",
