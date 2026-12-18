@@ -38,11 +38,11 @@ export default zadConfig({
       disallow: ['/mysessions.html'],
       prerender,
       llms: `## Pages
-- [Discover](https://halqah.zad.com.ng/): browse the directory of Islamic lectures and halaqat. Listings load dynamically and change over time.
-- [Calendar](https://halqah.zad.com.ng/calendar.html): day-by-day view of upcoming sessions.
-- [About](https://halqah.zad.com.ng/about.html): about the directory.
-- Teacher pages: https://halqah.zad.com.ng/teachers/<name> list each teacher's classes.
-- Session pages: https://halqah.zad.com.ng/sessions/<title> give a class's days, time, language and how to join. All are listed in the sitemap.
+- [Discover](https://halqah.mocosid.ng/): browse the directory of Islamic lectures and halaqat. Listings load dynamically and change over time.
+- [Calendar](https://halqah.mocosid.ng/calendar.html): day-by-day view of upcoming sessions.
+- [About](https://halqah.mocosid.ng/about.html): about the directory.
+- Teacher pages: https://halqah.mocosid.ng/teachers/<name> list each teacher's classes.
+- Session pages: https://halqah.mocosid.ng/sessions/<title> give a class's days, time, language and how to join. All are listed in the sitemap.
 
 ## Notes on Halqah
 - Halqah is a discovery directory, not a religious authority or publisher of scholarly rulings.
