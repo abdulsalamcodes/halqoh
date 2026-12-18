@@ -1,13 +1,13 @@
 # Zad · زاد
 
-Small, free Muslim apps at **[mocosid.ng](https://mocosid.ng)**. No sign-up, no ads — open one, use it, come back anytime.
+Small, free Muslim apps at **[maqsid.ng](https://maqsid.ng)**. No sign-up, no ads — open one, use it, come back anytime.
 
 | App | What it does | Address | Folder |
 |---|---|---|---|
-| Home | Directory of all apps | `mocosid.ng` | `apps/home` |
-| Halqah | Islamic lectures & halaqat, with a daily calendar | `halqah.mocosid.ng` | `apps/halqah` |
-| Adhkaar | Morning & evening adhkaar with a counter (offline) | `adhkaar.mocosid.ng` | `apps/adhkaar` |
-| Planner | Ramadan / ibadah planner in small daily portions (offline) | `planner.mocosid.ng` | `apps/planner` |
+| Home | Directory of all apps | `maqsid.ng` | `apps/home` |
+| Halqah | Islamic lectures & halaqat, with a daily calendar | `halqah.maqsid.ng` | `apps/halqah` |
+| Adhkaar | Morning & evening adhkaar with a counter (offline) | `adhkaar.maqsid.ng` | `apps/adhkaar` |
+| Planner | Ramadan / ibadah planner in small daily portions (offline) | `planner.maqsid.ng` | `apps/planner` |
 
 ## Layout
 
@@ -86,7 +86,7 @@ Create one Vercel project per app from this repo:
 
 - **Root Directory:** `apps/<name>` (Vercel installs the workspace from the repo root).
 - Build settings come from each app's `vercel.json`.
-- **Domain:** `mocosid.ng` for `apps/home`, `<name>.mocosid.ng` for the others.
+- **Domain:** `maqsid.ng` for `apps/home`, `<name>.maqsid.ng` for the others.
 
 DNS at your `.ng` registrar:
 

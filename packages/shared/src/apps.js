@@ -1,7 +1,7 @@
 // The single list of Zad apps. The home page, the nav and the app
 // switcher all read from here, so adding an app means adding one entry.
 
-export const DOMAIN = 'mocosid.ng'
+export const DOMAIN = 'maqsid.ng'
 export const SITE = `https://${DOMAIN}`
 
 export const BRAND = {
@@ -55,7 +55,7 @@ export const ICONS = {
 // Local dev ports, one per app (see each app's vite.config.js).
 export const DEV_PORTS = { home: 5170, halqah: 5173, adhkaar: 5176, planner: 5175 }
 
-/** Full URL of an app, e.g. appUrl('planner') → https://planner.mocosid.ng/ */
+/** Full URL of an app, e.g. appUrl('planner') → https://planner.maqsid.ng/ */
 export function appUrl(id, path = '/', dev = !!import.meta.env?.DEV) {
   if (dev) return `http://localhost:${DEV_PORTS[id]}${path}`
   return id === 'home' ? `${SITE}${path}` : `https://${id}.${DOMAIN}${path}`

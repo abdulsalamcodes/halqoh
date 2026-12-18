@@ -2,7 +2,7 @@
 // Used by the app and by the build (vite.config.js) that writes one real
 // page per teacher and per session, so every link opens with its own preview.
 
-export const SITE_URL = 'https://halqah.mocosid.ng'
+export const SITE_URL = 'https://halqah.maqsid.ng'
 
 export const fold = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
