@@ -77,23 +77,45 @@ To add, change or remove a session, edit that file and commit it. Only entries w
 1. Add an entry to `APPS` (and a port to `DEV_PORTS`) in `packages/shared/src/apps.js`.
 2. Copy `apps/adhkaar` as a starting point: `package.json` (rename), `vite.config.js` (port, `maqsidSite({ id })`), `index.html`, `src/main.js`.
 3. Add a `dev:<name>` script to the root `package.json`, then run `npm install` and `npm run images`.
+4. In the root `vercel.json`, add a service for it and a host rewrite above the `home` catch-all.
 
 The home page and app switcher pick it up automatically.
 
 ## Deploy (Vercel)
 
-Create one Vercel project per app from this repo:
+All four apps deploy from **one Vercel project** using [Vercel Services](https://vercel.com/docs/services)
+(beta). The root `vercel.json` defines one service per app and sends each domain to its app:
 
-- **Root Directory:** `apps/<name>` (Vercel installs the workspace from the repo root).
-- Build settings come from each app's `vercel.json`.
-- **Domain:** `maqsid.ng` for `apps/home`, `<name>.maqsid.ng` for the others.
+| Domain | Service | Folder |
+|---|---|---|
+| `halqah.maqsid.ng` | `halqah` | `apps/halqah` |
+| `adhkaar.maqsid.ng` | `adhkaar` | `apps/adhkaar` |
+| `planner.maqsid.ng` | `planner` | `apps/planner` |
+| `maqsid.ng` and any other host | `home` | `apps/home` |
+| `www.maqsid.ng` | redirects to `maqsid.ng` | |
+
+- Each service installs from the repo root (`cd ../.. && npm ci`), so the workspace and
+  `packages/shared` resolve. Keep that: a per-app install can deploy green and still fail.
+- Each app's headers (security policy, service worker and asset caching) live on its service.
+- In the Vercel project, leave **Root Directory** empty (the repo root) and add all five
+  domains to this one project.
+- **Previews only show the home page**, because a preview has one address and the domain
+  rules never match there. Check other apps locally with `npm run dev`.
+- **After every production deploy, check every site**, not just the home page:
+
+  ```bash
+  for h in maqsid.ng halqah.maqsid.ng adhkaar.maqsid.ng planner.maqsid.ng; do printf '%s ' "$h"; curl -s -o /dev/null -w '%{http_code}\n' "https://$h/"; done
+  ```
+
+  All should print `200` (`www.maqsid.ng` gives `308`). If one fails, promote the previous
+  deployment in Vercel to roll back.
 
 DNS at your `.ng` registrar:
 
 | Type | Name | Value |
 |---|---|---|
 | A | `@` | `76.76.21.21` |
-| CNAME | `halqah` / `adhkaar` / `planner` | `cname.vercel-dns.com` |
+| CNAME | `www` / `halqah` / `adhkaar` / `planner` | `cname.vercel-dns.com` |
 
 Any static host works too: run `npm run build` and serve `apps/<name>/dist`.
 
