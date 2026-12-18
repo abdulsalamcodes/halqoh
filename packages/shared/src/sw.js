@@ -1,6 +1,6 @@
 // Offline support: pages are network-first (fresh when online, cached
 // when not); scripts, styles, fonts and images are cache-first.
-const CACHE = 'zad-__VERSION__'
+const CACHE = 'maqsid-__VERSION__'
 
 self.addEventListener('install', e => {
   self.skipWaiting()

@@ -1,4 +1,4 @@
-import { appUrl } from '@zad/shared/apps.js'
+import { appUrl } from '@maqsid/shared/apps.js'
 // Planner logic: dates, schedule maths, storage and export helpers.
 // Kept free of UI so the planner can move into its own app later.
 

@@ -1,9 +1,9 @@
 // Posters for sharing: one for a single session, one for a teacher with all
-// their classes. Drawn on a canvas in the Zad paper-and-ink style, with the
+// their classes. Drawn on a canvas in the Maqsid paper-and-ink style, with the
 // Halqah mark and a QR code that opens the session or teacher page.
 // 1080 × 1350 (4:5) suits WhatsApp, Instagram and printing.
 import qrcode from 'qrcode-generator'
-import { ICONS } from '@zad/shared/apps.js'
+import { ICONS } from '@maqsid/shared/apps.js'
 import { dayPhrase, timeRange, modeLabel, capital, categoryName, plainName } from './links.js'
 import { isRamadanOnly } from './sessions.js'
 
@@ -116,7 +116,7 @@ function header(ctx, tag) {
   ctx.fillText('حلقة', M + 112 + w, M + 36)
   ctx.fillStyle = C.ink3
   font(ctx, 22, 400)
-  ctx.fillText('Islamic knowledge circles · by Zad', M + 100, M + 70)
+  ctx.fillText('Islamic knowledge circles · by Maqsid', M + 100, M + 70)
 
   if (tag) {
     font(ctx, 20, 600)

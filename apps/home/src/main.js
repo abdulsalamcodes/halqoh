@@ -1,6 +1,6 @@
-import '@zad/shared/zad.css'
+import '@maqsid/shared/maqsid.css'
 import './home.css'
-import { enableOffline } from '@zad/shared/offline.js'
+import { enableOffline } from '@maqsid/shared/offline.js'
 
 const now = new Date()
 
@@ -27,9 +27,10 @@ const h = now.getHours()
 if (h >= 4 && h < 11) flag('adhkaar', 'Morning')
 else if (h >= 15 && h < 20) flag('adhkaar', 'Evening')
 
-const KEY = 'zad_last_app'
+const KEY = 'maqsid_last_app'
 try {
-  const last = localStorage.getItem(KEY)
+  // Read the old key too, from before the Zad → Maqsid rename.
+  const last = localStorage.getItem(KEY) || localStorage.getItem('zad_last_app')
   if (last && !row(last)?.classList.contains('flagged')) flag(last, 'Last used')
 } catch {}
 

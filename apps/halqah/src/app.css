@@ -1,5 +1,5 @@
-/* Halqah uses the shared Zad design system. */
-@import '@zad/shared/zad.css';
+/* Halqah uses the shared Maqsid design system. */
+@import '@maqsid/shared/maqsid.css';
 
 body { overscroll-behavior-y: none; }
 

@@ -2,7 +2,7 @@
   // Halqah's bottom nav: the same four tabs on every page.
   // current: 'discover' | 'calendar' | 'saved' | 'about'
   import { onMount } from 'svelte'
-  import AppSwitcher from '@zad/shared/AppSwitcher.svelte'
+  import AppSwitcher from '@maqsid/shared/AppSwitcher.svelte'
 
   let { current } = $props()
 

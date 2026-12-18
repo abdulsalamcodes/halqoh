@@ -1,5 +1,5 @@
 {
-  "name": "zad",
+  "name": "maqsid",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -12,10 +12,10 @@
   ],
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "dev:home": "npm run dev -w @zad/home",
-    "dev:halqah": "npm run dev -w @zad/halqah",
-    "dev:adhkaar": "npm run dev -w @zad/adhkaar",
-    "dev:planner": "npm run dev -w @zad/planner",
+    "dev:home": "npm run dev -w @maqsid/home",
+    "dev:halqah": "npm run dev -w @maqsid/halqah",
+    "dev:adhkaar": "npm run dev -w @maqsid/adhkaar",
+    "dev:planner": "npm run dev -w @maqsid/planner",
     "build": "npm run build --workspaces --if-present",
     "images": "node scripts/brand-images.mjs",
     "test": "npm test --workspaces --if-present"

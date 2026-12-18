@@ -1,4 +1,4 @@
-import { zadConfig, zadSite } from '@zad/shared/vite'
+import { maqsidConfig, maqsidSite } from '@maqsid/shared/vite'
 import { INTRO_QUOTES, getAdhkaar } from './src/adhkaar-data.js'
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -24,11 +24,11 @@ function prerender() {
     ${section('evening', 'Evening adhkaar (after Asr)')}`
 }
 
-export default zadConfig({
+export default maqsidConfig({
   port: 5176,
   offline: true,
   plugins: [
-    zadSite({
+    maqsidSite({
       id: 'adhkaar',
       prerender,
       jsonld: {

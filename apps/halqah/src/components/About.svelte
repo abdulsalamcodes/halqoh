@@ -1,5 +1,5 @@
 <script>
-  import AppMark from '@zad/shared/AppMark.svelte'
+  import AppMark from '@maqsid/shared/AppMark.svelte'
   import BottomNav from './BottomNav.svelte'
   let { onNavigate = null } = $props()
 </script>

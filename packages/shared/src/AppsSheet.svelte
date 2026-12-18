@@ -1,5 +1,5 @@
 <script>
-  // Bottom sheet listing every Zad app. Used by multi-page apps (Halqah)
+  // Bottom sheet listing every Maqsid app. Used by multi-page apps (Halqah)
   // whose own nav has no room for the whole suite.
   import { APPS, ICONS, BRAND, appUrl } from './apps.js'
 
@@ -10,7 +10,7 @@
 
 {#if open}
   <div class="zs-overlay" onclick={() => open = false} role="presentation">
-    <div class="zs-sheet" onclick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Zad apps" tabindex="-1">
+    <div class="zs-sheet" onclick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Maqsid apps" tabindex="-1">
       <div class="zs-grab"></div>
       <a class="zs-brand" href={appUrl('home')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">{#each ICONS.home as d}<path {d} />{/each}</svg>

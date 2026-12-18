@@ -1,5 +1,5 @@
 <script>
-  // A small floating Zad button that opens the app sheet. It slides away
+  // A small floating Maqsid button that opens the app sheet. It slides away
   // while scrolling down so it never sits on top of what you're reading.
   import { onMount } from 'svelte'
   import AppsSheet from './AppsSheet.svelte'
@@ -25,7 +25,7 @@
   })
 </script>
 
-<button class="zad-fab" class:hidden class:above-nav={aboveNav} onclick={() => open = true} aria-label="Zad apps" aria-haspopup="dialog">
+<button class="maqsid-fab" class:hidden class:above-nav={aboveNav} onclick={() => open = true} aria-label="Maqsid apps" aria-haspopup="dialog">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     {#each ICONS.home as d}<path {d} />{/each}
     <circle cx="12" cy="12" r="1.8" />
@@ -35,7 +35,7 @@
 <AppsSheet bind:open {current} />
 
 <style>
-  .zad-fab {
+  .maqsid-fab {
     position: fixed; z-index: 90;
     right: max(1rem, env(safe-area-inset-right));
     bottom: calc(1rem + env(safe-area-inset-bottom));
@@ -49,12 +49,12 @@
     -webkit-tap-highlight-color: transparent;
     transition: transform .3s cubic-bezier(.4, 0, .2, 1), opacity .3s;
   }
-  .zad-fab.above-nav { bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
-  .zad-fab svg { width: 21px; height: 21px; fill: var(--accent, #2E6A55); }
-  .zad-fab svg circle { fill: var(--paper-raised, #FBFAF6); }
-  .zad-fab:hover { border-color: rgba(46, 106, 85, .4); }
-  .zad-fab:active { transform: scale(.92); }
-  .zad-fab.hidden { transform: translateY(calc(100% + 2rem)); opacity: 0; pointer-events: none; }
-  @media print { .zad-fab { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .zad-fab { transition: none; } }
+  .maqsid-fab.above-nav { bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
+  .maqsid-fab svg { width: 21px; height: 21px; fill: var(--accent, #2E6A55); }
+  .maqsid-fab svg circle { fill: var(--paper-raised, #FBFAF6); }
+  .maqsid-fab:hover { border-color: rgba(46, 106, 85, .4); }
+  .maqsid-fab:active { transform: scale(.92); }
+  .maqsid-fab.hidden { transform: translateY(calc(100% + 2rem)); opacity: 0; pointer-events: none; }
+  @media print { .maqsid-fab { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .maqsid-fab { transition: none; } }
 </style>

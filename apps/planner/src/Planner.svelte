@@ -1,5 +1,5 @@
 <script>
-  import AppSwitcher from '@zad/shared/AppSwitcher.svelte'
+  import AppSwitcher from '@maqsid/shared/AppSwitcher.svelte'
   import { onMount } from 'svelte'
   import {
     QURAN_PAGES, KINDS, HABIT_PRESETS, isAmount, goalTitle,

@@ -1,4 +1,4 @@
-import { zadConfig, zadSite } from '@zad/shared/vite'
+import { maqsidConfig, maqsidSite } from '@maqsid/shared/vite'
 import { halqahAppHead, halqahServiceWorker } from './pwa/vite-pwa.js'
 import { halqahSharePages, sharePagePaths } from './share/vite-share-pages.js'
 
@@ -12,7 +12,7 @@ const prerender = `
   </ul>
   <p><a href="/about.html">About Halqah</a></p>`
 
-export default zadConfig({
+export default maqsidConfig({
   port: 5173,
   input: {
     index: 'index.html',
@@ -24,7 +24,7 @@ export default zadConfig({
     halqahAppHead(),
     halqahServiceWorker(),
     halqahSharePages(),
-    zadSite({
+    maqsidSite({
       id: 'halqah',
       manifest: {
         id: '/',

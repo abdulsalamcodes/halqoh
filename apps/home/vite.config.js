@@ -1,5 +1,5 @@
-import { zadConfig, zadSite } from '@zad/shared/vite'
-import { APPS, ICONS, appUrl } from '@zad/shared/apps.js'
+import { maqsidConfig, maqsidSite } from '@maqsid/shared/vite'
+import { APPS, ICONS, appUrl } from '@maqsid/shared/apps.js'
 
 const svg = (paths, cls = '') =>
   `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.map(d => `<path d="${d}"/>`).join('')}</svg>`
@@ -9,7 +9,7 @@ const svg = (paths, cls = '') =>
 function appCards() {
   let dev = false
   return {
-    name: 'zad-home-apps',
+    name: 'maqsid-home-apps',
     configureServer() { dev = true },
     transformIndexHtml(html) {
       const rows = APPS.map((a, i) => {
@@ -32,20 +32,20 @@ function appCards() {
             <span class="row-no mono">${String(APPS.length + 1).padStart(2, '0')}</span>
             <span>More on the way, in sha Allah</span>
           </li>`
-      return html.replace('<!--ZAD:APPS-->', rows).replace('<!--ZAD:COUNT-->', String(APPS.length))
+      return html.replace('<!--MAQSID:APPS-->', rows).replace('<!--MAQSID:COUNT-->', String(APPS.length))
     },
   }
 }
 
-export default zadConfig({
+export default maqsidConfig({
   port: 5170,
   offline: true,
   plugins: [
     appCards(),
-    zadSite({
+    maqsidSite({
       id: 'home',
       llms: `## Principles
-- One app, one job: each Zad app does a single thing and opens straight into it.
+- One aim: every Maqsid app exists to help Muslims on the path to Jannah, through learning, remembrance and worship.
 - Free, with no sign-up and no ads.
 - Data stays on the user's device.
 - Light and fast; apps that don't need the internet keep working offline.`,

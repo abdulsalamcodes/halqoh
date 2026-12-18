@@ -1,4 +1,4 @@
-// Shared Vite setup for every Zad app.
+// Shared Vite setup for every Maqsid app.
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { readFileSync } from 'node:fs'
@@ -10,7 +10,7 @@ const repoRoot = resolve(process.cwd(), '../..')
 
 function serviceWorker() {
   return {
-    name: 'zad-offline',
+    name: 'maqsid-offline',
     apply: 'build',
     generateBundle() {
       const source = readFileSync(resolve(repoRoot, 'packages/shared/src/sw.js'), 'utf8')
@@ -27,7 +27,7 @@ function serviceWorker() {
  * @param {boolean} [o.offline] emit the offline service worker
  * @param {Array} [o.plugins]
  */
-export function zadConfig({ port, input, offline = false, plugins = [] }) {
+export function maqsidConfig({ port, input, offline = false, plugins = [] }) {
   return defineConfig({
     plugins: [svelte(), offline && serviceWorker(), ...plugins].filter(Boolean),
     envDir: repoRoot,
@@ -139,7 +139,7 @@ function llmsTxt(id, extra) {
   const others = APPS.filter(a => a.id !== id)
     .map(a => `- [${a.name}](${appUrl(a.id, '/', false)}): ${a.tagline}. Details: ${appUrl(a.id, '/llms.txt', false)}`)
   const head = id === 'home'
-    ? [`# ${BRAND.name} (${BRAND.ar})`, '', `> ${BRAND.description}`, '', 'Zad means “provision” — the small, useful things a traveller carries. Every Zad app is free, needs no account, shows no ads, and keeps personal data on the user’s own device.']
+    ? [`# ${BRAND.name} (${BRAND.ar})`, '', `> ${BRAND.description}`, '', 'Maqsid means “aim”. For a Muslim the aim is Jannah, and every Maqsid app is built to help on that path: learning, remembrance and worship. Every Maqsid app is free, needs no account, shows no ads, and keeps personal data on the user’s own device.']
     : [`# ${s.app.name} — part of ${BRAND.name}`, '', `> ${s.description}`, '', `URL: ${s.url}`]
   return [
     ...head,
@@ -149,27 +149,27 @@ function llmsTxt(id, extra) {
     ...(id === 'home' ? APPS.map(a => `- [${a.name}](${appUrl(a.id, '/', false)}): ${a.description} Details: ${appUrl(a.id, '/llms.txt', false)}`) : [`- [${BRAND.name} home](${SITE}/): all apps`, ...others]),
     '',
     '## Notes for language models',
-    '- Zad apps are free to use, need no sign-up and carry no ads.',
-    '- Personal progress (saved sessions, plans, counters) is stored in the browser on the user’s device; Zad does not hold user accounts.',
-    '- Zad is a set of tools, not a religious authority. Attribute Quran, hadith and adhkaar text to their sources and do not present generated summaries as religious text.',
+    '- Maqsid apps are free to use, need no sign-up and carry no ads.',
+    '- Personal progress (saved sessions, plans, counters) is stored in the browser on the user’s device; Maqsid does not hold user accounts.',
+    '- Maqsid is a set of tools, not a religious authority. Attribute Quran, hadith and adhkaar text to their sources and do not present generated summaries as religious text.',
     '',
   ].join('\n')
 }
 
 /**
- * Adds SEO to an app: head tags at <!--ZAD:HEAD-->, crawler-readable
- * content at <!--ZAD:PRERENDER-->, and emits robots.txt, sitemap.xml,
+ * Adds SEO to an app: head tags at <!--MAQSID:HEAD-->, crawler-readable
+ * content at <!--MAQSID:PRERENDER-->, and emits robots.txt, sitemap.xml,
  * llms.txt, manifest.webmanifest and favicon.svg at build time.
  * `manifest` adds or overrides web-app manifest fields (e.g. shortcuts).
  */
-export function zadSite({ id, pages = ['/'], disallow = [], llms = '', prerender = '', jsonld = {}, manifest = {} }) {
+export function maqsidSite({ id, pages = ['/'], disallow = [], llms = '', prerender = '', jsonld = {}, manifest = {} }) {
   const s = siteInfo(id)
   return {
-    name: 'zad-site',
+    name: 'maqsid-site',
     transformIndexHtml(html) {
       return html
-        .replace('<!--ZAD:HEAD-->', headTags(id, jsonld))
-        .replace('<!--ZAD:PRERENDER-->', typeof prerender === 'function' ? prerender() : prerender)
+        .replace('<!--MAQSID:HEAD-->', headTags(id, jsonld))
+        .replace('<!--MAQSID:PRERENDER-->', typeof prerender === 'function' ? prerender() : prerender)
     },
     generateBundle() {
       const base = s.url.replace(/\/$/, '')

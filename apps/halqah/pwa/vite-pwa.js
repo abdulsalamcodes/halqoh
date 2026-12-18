@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import { join, relative, resolve, sep } from 'node:path'
 
 // Files from public/ the installed app needs offline. The manifest and
-// favicon.svg are build assets (from zadSite), so they're precached anyway.
+// favicon.svg are build assets (from maqsidSite), so they're precached anyway.
 const PUBLIC_PRECACHE = ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png']
 
 // Entry pages the service worker never caches (always loaded fresh).

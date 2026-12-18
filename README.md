@@ -1,6 +1,6 @@
-# Zad · زاد
+# Maqsid · مقصد
 
-Small, free Muslim apps at **[maqsid.ng](https://maqsid.ng)**. No sign-up, no ads — open one, use it, come back anytime.
+Free Muslim apps at **[maqsid.ng](https://maqsid.ng)**, built to help us on the path to Jannah — *al-Jannah hiya maqsaduna*, Jannah is our aim. No sign-up, no ads — open one, use it, come back anytime.
 
 | App | What it does | Address | Folder |
 |---|---|---|---|
@@ -15,15 +15,15 @@ Small, free Muslim apps at **[maqsid.ng](https://maqsid.ng)**. No sign-up, no ad
 apps/<name>/        one deployable app each (Vite + Svelte)
 packages/shared/    shared by every app
   src/apps.js         the list of apps: names, colours, icons, addresses
-  src/AppSwitcher.svelte floating Zad button + app sheet (Adhkaar, Planner)
+  src/AppSwitcher.svelte floating Maqsid button + app sheet (Adhkaar, Planner)
   src/AppsSheet.svelte   the app sheet (also behind Halqah's "Apps" button)
-  src/zad.css       colours and base styles
+  src/maqsid.css       colours and base styles
   src/sw.js           offline support
-  vite.js             zadConfig() + zadSite(): build setup and SEO
+  vite.js             maqsidConfig() + maqsidSite(): build setup and SEO
 scripts/brand-images.mjs   draws social cards and icons
 ```
 
-`zadSite()` generates each app's SEO from `apps.js` at build time: title, description, canonical URL, Open Graph / Twitter tags, JSON-LD, plus `robots.txt`, `sitemap.xml`, `llms.txt`, `manifest.webmanifest` and `favicon.svg`. Pages also carry plain-HTML content for crawlers that don't run JavaScript.
+`maqsidSite()` generates each app's SEO from `apps.js` at build time: title, description, canonical URL, Open Graph / Twitter tags, JSON-LD, plus `robots.txt`, `sitemap.xml`, `llms.txt`, `manifest.webmanifest` and `favicon.svg`. Pages also carry plain-HTML content for crawlers that don't run JavaScript.
 
 ## Develop
 
@@ -75,7 +75,7 @@ To add, change or remove a session, edit that file and commit it. Only entries w
 ## Add an app
 
 1. Add an entry to `APPS` (and a port to `DEV_PORTS`) in `packages/shared/src/apps.js`.
-2. Copy `apps/adhkaar` as a starting point: `package.json` (rename), `vite.config.js` (port, `zadSite({ id })`), `index.html`, `src/main.js`.
+2. Copy `apps/adhkaar` as a starting point: `package.json` (rename), `vite.config.js` (port, `maqsidSite({ id })`), `index.html`, `src/main.js`.
 3. Add a `dev:<name>` script to the root `package.json`, then run `npm install` and `npm run images`.
 
 The home page and app switcher pick it up automatically.

@@ -1,15 +1,15 @@
-// The single list of Zad apps. The home page, the nav and the app
+// The single list of Maqsid apps. The home page, the nav and the app
 // switcher all read from here, so adding an app means adding one entry.
 
 export const DOMAIN = 'maqsid.ng'
 export const SITE = `https://${DOMAIN}`
 
 export const BRAND = {
-  name: 'Zad',
-  ar: 'زاد',
+  name: 'Maqsid',
+  ar: 'مقصد',
   tagline: 'Small, free apps for a Muslim’s day.',
   description:
-    'Zad is a collection of small, free Muslim apps. No sign-up, no ads — open one, use it, and come back whenever you need it.',
+    'Maqsid is a set of free Muslim apps to help you on the path to Jannah. No sign-up, no ads — open one, use it, and come back whenever you need it.',
 }
 
 export const APPS = [

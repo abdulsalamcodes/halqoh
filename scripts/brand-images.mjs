@@ -12,7 +12,7 @@ import { IOS_LAUNCH_SCREENS } from '../apps/halqah/pwa/vite-pwa.js'
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if (!existsSync(CHROME)) { console.error('Chrome not found; set CHROME=/path/to/chrome'); process.exit(1) }
 
-const tmp = mkdtempSync(join(tmpdir(), 'zad-img-'))
+const tmp = mkdtempSync(join(tmpdir(), 'maqsid-img-'))
 const FONTS = `<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Sora:wght@400;500&family=Amiri:wght@700&display=block" rel="stylesheet">`
 
 function shot(html, out, w, h) {
@@ -50,7 +50,7 @@ function ogLightHtml(id) {
     li b{font-family:'IBM Plex Mono';font-weight:400;font-size:20px;color:#858C86}
     li i{font-style:normal;font-family:'IBM Plex Sans Arabic';font-weight:400;font-size:26px;color:#858C86}
   </style></head><body>
-    <div class="top"><div class="brand"><svg width="40" height="40" viewBox="0 0 24 24" fill="#2E6A55">${ICONS.home.map(d => `<path d="${d}"/>`).join('')}<circle cx="12" cy="12" r="1.8" fill="#F4F1EA"/></svg>${home ? 'Zad' : a.name}<i>${home ? 'زاد' : a.ar}</i></div><div class="host">${host}</div></div>
+    <div class="top"><div class="brand"><svg width="40" height="40" viewBox="0 0 24 24" fill="#2E6A55">${ICONS.home.map(d => `<path d="${d}"/>`).join('')}<circle cx="12" cy="12" r="1.8" fill="#F4F1EA"/></svg>${home ? 'Maqsid' : a.name}<i>${home ? 'مقصد' : a.ar}</i></div><div class="host">${host}</div></div>
     <h1>${home ? 'Small apps for<br>a Muslim’s <span>day.</span>' : a.tagline}</h1>
     <ul>${list || ['Free', 'No sign-up', 'No ads'].map(t => `<li>${t}</li>`).join('')}</ul>
   </body></html>`

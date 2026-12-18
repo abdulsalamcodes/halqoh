@@ -1,5 +1,5 @@
 <script>
-  import AppSwitcher from '@zad/shared/AppSwitcher.svelte'
+  import AppSwitcher from '@maqsid/shared/AppSwitcher.svelte'
   import { onMount, tick } from 'svelte'
   import { INTRO_QUOTES, getAdhkaar } from './adhkaar-data.js'
 

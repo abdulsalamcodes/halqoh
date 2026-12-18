@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "zad",
+      "name": "maqsid",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "run",

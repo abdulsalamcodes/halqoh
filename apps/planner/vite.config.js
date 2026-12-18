@@ -1,4 +1,4 @@
-import { zadConfig, zadSite } from '@zad/shared/vite'
+import { maqsidConfig, maqsidSite } from '@maqsid/shared/vite'
 
 const prerender = `
   <h1>Ibadah Planner — Ramadan and every day</h1>
@@ -14,11 +14,11 @@ const prerender = `
     <li>No account: your plan is saved on your phone.</li>
   </ul>`
 
-export default zadConfig({
+export default maqsidConfig({
   port: 5175,
   offline: true,
   plugins: [
-    zadSite({
+    maqsidSite({
       id: 'planner',
       prerender,
       jsonld: {

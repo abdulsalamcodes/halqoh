@@ -1,6 +1,6 @@
 <script>
   import { sessions as allSessions } from '../lib/sessions.js'
-  import AppMark from '@zad/shared/AppMark.svelte'
+  import AppMark from '@maqsid/shared/AppMark.svelte'
   import BottomNav from './BottomNav.svelte'
   import ShareBar from './ShareBar.svelte'
   import { sessionPath, teacherPath } from '../lib/links.js'
