@@ -102,6 +102,12 @@ async function handleNavigation(event, url) {
   try {
     return await fetch(event.request)
   } catch (_) {
+    // Teacher and session pages are the Discover app at their own address:
+    // offline, the cached Discover page opens them.
+    if (/^\/(teachers|sessions)\//.test(url.pathname)) {
+      const app = await caches.match('/index.html', { cacheName: SHELL_CACHE })
+      if (app) return app
+    }
     return offlinePage()
   }
 }

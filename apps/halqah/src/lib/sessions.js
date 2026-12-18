@@ -42,3 +42,8 @@ export function visibleSessions(list, date = new Date()) {
 
 /** The sessions to show today, newest first. */
 export const sessions = visibleSessions(saved.sessions)
+
+/** Every regular session, Ramadan-only ones included, newest first. Used to open shared links. */
+export const regularSessions = saved.sessions
+  .filter(s => s.status === 'published' && isRegular(s))
+  .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))

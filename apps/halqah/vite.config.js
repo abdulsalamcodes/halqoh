@@ -1,5 +1,6 @@
 import { zadConfig, zadSite } from '@zad/shared/vite'
 import { halqahAppHead, halqahServiceWorker } from './pwa/vite-pwa.js'
+import { halqahSharePages, sharePagePaths } from './share/vite-share-pages.js'
 
 const prerender = `
   <h1>Halqah — find Islamic lectures and halaqat</h1>
@@ -22,6 +23,7 @@ export default zadConfig({
   plugins: [
     halqahAppHead(),
     halqahServiceWorker(),
+    halqahSharePages(),
     zadSite({
       id: 'halqah',
       manifest: {
@@ -32,13 +34,15 @@ export default zadConfig({
           { name: 'Saved sessions', short_name: 'Saved', url: '/mysessions.html', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
       },
-      pages: ['/', '/calendar.html', '/about.html'],
+      pages: ['/', '/calendar.html', '/about.html', ...sharePagePaths()],
       disallow: ['/mysessions.html'],
       prerender,
       llms: `## Pages
 - [Discover](https://halqah.zad.com.ng/): browse the directory of Islamic lectures and halaqat. Listings load dynamically and change over time.
 - [Calendar](https://halqah.zad.com.ng/calendar.html): day-by-day view of upcoming sessions.
 - [About](https://halqah.zad.com.ng/about.html): about the directory.
+- Teacher pages: https://halqah.zad.com.ng/teachers/<name> list each teacher's classes.
+- Session pages: https://halqah.zad.com.ng/sessions/<title> give a class's days, time, language and how to join. All are listed in the sitemap.
 
 ## Notes on Halqah
 - Halqah is a discovery directory, not a religious authority or publisher of scholarly rulings.

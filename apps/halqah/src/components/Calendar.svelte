@@ -1,5 +1,7 @@
 <script>
   import BottomNav from './BottomNav.svelte'
+  import ShareBar from './ShareBar.svelte'
+  import { teacherPath } from '../lib/links.js'
   import { onMount } from 'svelte'
   import { safeLink } from '../lib/safe-url.js'
   import { sessions as allSessions } from '../lib/sessions.js'
@@ -451,11 +453,12 @@
         <span class="cat-tag" style="color:{col}; background:{hexToRgba(col, 0.13)}">{cat}</span>
         <h2 class="sheet-title">{selectedSession.title}</h2>
         {#if selectedSession.lecturer}
-          <p class="sheet-lecturer">{selectedSession.lecturer}</p>
+          <a class="sheet-lecturer" href={teacherPath(selectedSession.lecturer)}>{selectedSession.lecturer} ›</a>
         {/if}
       </div>
 
       <div class="sheet-body">
+        <div class="sheet-share"><ShareBar session={selectedSession} /></div>
         {#if selectedSession.summary || selectedSession.about}
           <p class="sheet-summary">{selectedSession.summary || selectedSession.about}</p>
         {/if}
@@ -510,6 +513,8 @@
 {/if}
 
 <style>
+  .sheet-share { margin-bottom: 1rem; }
+  a.sheet-lecturer { display: inline-block; text-decoration: none; }
   /* ── Layout shell ── */
   :global(body) {
     overflow: hidden;

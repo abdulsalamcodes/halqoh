@@ -2,6 +2,8 @@
   import { sessions as allSessions } from '../lib/sessions.js'
   import AppMark from '@zad/shared/AppMark.svelte'
   import BottomNav from './BottomNav.svelte'
+  import ShareBar from './ShareBar.svelte'
+  import { sessionPath, teacherPath } from '../lib/links.js'
   import { onMount } from 'svelte'
   import { safeLink } from '../lib/safe-url.js'
 
@@ -133,9 +135,9 @@
               <span class="cat-tag" style="--cat:{color}">{cat}</span>
             </div>
 
-            <h3 class="card-title">{halqah.title}</h3>
+            <h3 class="card-title"><a href={sessionPath(halqah)}>{halqah.title}</a></h3>
             {#if halqah.lecturer}
-              <p class="card-lecturer">{halqah.lecturer}</p>
+              <a class="card-lecturer" href={teacherPath(halqah.lecturer)}>{halqah.lecturer}</a>
             {/if}
 
             <div class="card-meta">
@@ -169,6 +171,7 @@
                 {/each}
               </div>
             {/if}
+            <div class="card-share"><ShareBar session={halqah} compact /></div>
           </div>
         {/each}
       </div>
@@ -252,12 +255,6 @@
 
   /* ── Hero ── */
   .hero { padding: 1.1rem 1.25rem .9rem; }
-  .hero-eyebrow {
-    font-family: var(--font-ar);
-    font-size: .78rem;
-    color: var(--accent);
-    margin-bottom: .2rem;
-  }
   .hero-title {
     font-family: var(--font-sans);
     font-size: clamp(1.4rem, 5vw, 1.65rem);
@@ -331,7 +328,10 @@
     color: var(--ink); margin: 0;
     padding-right: 1.5rem;
   }
-  .card-lecturer { font-size: .8rem; color: var(--accent); margin: 0; }
+  .card-lecturer { font-size: .8rem; color: var(--accent); margin: 0; text-decoration: none; align-self: flex-start; }
+  .card-title a { color: inherit; text-decoration: none; }
+  .card-title a:hover, a.card-lecturer:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .card-share { margin-top: .35rem; }
 
   .card-meta { display: flex; flex-wrap: wrap; gap: .35rem .6rem; }
   .meta-chip {

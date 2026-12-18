@@ -3,7 +3,9 @@
   import BottomNav from './BottomNav.svelte'
   import { onMount } from 'svelte'
   import { showNotification } from '../pwa'
-  import { sessions as allSessions } from '../lib/sessions.js'
+  import { sessions as allSessions, regularSessions, isRamadan, isRamadanOnly } from '../lib/sessions.js'
+  import { fold, plainName, initials, parseSharePath, teacherSlug, sessionSlug, teacherPath, sessionPath } from '../lib/links.js'
+  import ShareBar from './ShareBar.svelte'
   import SearchSelect from './SearchSelect.svelte'
 
   let { onNavigate = null } = $props()
@@ -54,7 +56,8 @@
     try { return JSON.parse(cat).name || 'General' } catch { return 'General' }
   }
 
-  function getDayIndex(day) { return dayOptions.indexOf(day) }
+  // dayOptions starts with 'All Days', so Sunday is at 1 while the data says 0.
+  function getDayIndex(day) { return dayOptions.indexOf(day) - 1 }
 
   let filteredHalqahs = $derived.by(() => {
     const q = searchQuery.trim().toLowerCase()
@@ -77,7 +80,7 @@
 
   function getDaysFull(sched) {
     if (!sched?.recurring?.days) return ''
-    return sched.recurring.days.map(d => dayOptions[d]).join(', ')
+    return sched.recurring.days.map(d => dayOptions[d + 1]).join(', ')
   }
 
   function getTime(sched) {
@@ -141,98 +144,118 @@
   }
 
   // ── Teachers ──
-  const fold = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  const HONORIFICS = new Set(['as-shaykh', 'as-shayk', 'ash-shaykh', 'shaykh', 'sheikh', 'shaikh', 'al', 'al-ustadh',
-    'al-uztadh', 'al-ustadhul', 'ustadh', 'ustaadh', 'uztadh', 'ustadhul', 'fadil', 'ad', 'duktoor', 'dr', 'dr.',
-    'prof', 'prof.', 'imaam', 'imam'])
-
-  // "As-Shaykh Dr. Sharafuddeen …" → "Sharafuddeen …", for sorting and the initial.
-  function plainName(name) {
-    const words = name.split(/\s+/)
-    let i = 0
-    while (i < words.length - 1 && HONORIFICS.has(fold(words[i]))) i++
-    return words.slice(i).join(' ')
-  }
-
-  // Two letters for the avatar: first name and family name ("Abu … Al-Mufty" → "AM").
-  function initials(short) {
-    const words = short.split(/\s+/)
-    const last = words.length > 1 ? words.at(-1).replace(/\(.*?\)/g, '').replace(/^(al|as|ad|an|ash|ar|at|az)-/i, '') : ''
-    return (words[0][0] + (last[0] || '')).toUpperCase()
-  }
-
   function dayList(set) {
     const sorted = [...set].sort((a, b) => a - b)
     if (sorted.length === 7) return 'Daily'
     return sorted.map(d => days[d]).join(', ')
   }
 
-  let teachers = $derived.by(() => {
+  // Every teacher with a regular class, Ramadan-only classes included, so
+  // shared links always open. `active` is what is on Discover today.
+  const ramadanNow = isRamadan()
+  const shownIds = new Set(halqahs.map(h => h.id))
+  const hiddenNow = (h) => !shownIds.has(h.id)
+
+  const allTeachers = (() => {
     const map = new Map()
-    for (const h of halqahs) {
+    for (const h of regularSessions) {
       if (!h.lecturer) continue
-      const t = map.get(h.lecturer) ?? { name: h.lecturer, sessions: [], days: new Set(), langs: new Set() }
+      const t = map.get(h.lecturer) ?? { name: h.lecturer, sessions: [], active: [], days: new Set(), langs: new Set() }
       t.sessions.push(h)
-      for (const d of h.schedule?.recurring?.days || []) t.days.add(d)
-      if (h.language) t.langs.add(h.language.toLowerCase())
+      if (!hiddenNow(h)) t.active.push(h)
       map.set(h.lecturer, t)
     }
     return [...map.values()]
-      .map(t => ({ ...t, short: plainName(t.name) }))
+      .map(t => {
+        for (const h of t.active.length ? t.active : t.sessions) {
+          for (const d of h.schedule?.recurring?.days || []) t.days.add(d)
+          if (h.language) t.langs.add(h.language.toLowerCase())
+        }
+        return { ...t, short: plainName(t.name) }
+      })
       .sort((a, b) => fold(a.short).localeCompare(fold(b.short)))
-  })
+  })()
+
+  // The Teachers tab lists those with classes on now.
+  let teachers = $derived(allTeachers.filter(t => t.active.length))
 
   let shownTeachers = $derived.by(() => {
     const q = fold(searchQuery.trim())
     if (!q) return teachers
-    return teachers.filter(t => fold(t.name).includes(q) || t.sessions.some(s => fold(s.title).includes(q)))
+    return teachers.filter(t => fold(t.name).includes(q) || t.active.some(s => fold(s.title).includes(q)))
   })
 
-  let teacher = $derived(teachers.find(t => t.name === selectedTeacher) ?? null)
+  let teacher = $derived(allTeachers.find(t => t.name === selectedTeacher) ?? null)
 
   // A teacher's classes in week order: first day, then start time.
   const firstDay = (h) => Math.min(...(h.schedule?.recurring?.days?.length ? h.schedule.recurring.days : [9]))
   let teacherSessions = $derived(
     teacher
       ? [...teacher.sessions].sort((a, b) =>
-          firstDay(a) - firstDay(b) ||
+          hiddenNow(a) - hiddenNow(b) || firstDay(a) - firstDay(b) ||
           String(a.schedule?.recurring?.start_time).localeCompare(String(b.schedule?.recurring?.start_time)))
       : []
   )
 
-  // The view and teacher live in the address, so the phone's back button
-  // and shared links work: /?view=teachers, /?teacher=Name
+  // Teachers and sessions have their own addresses, so the phone's back
+  // button works and every link can be shared:
+  //   /teachers/<name>   /sessions/<title>   /?view=teachers
   function readUrl() {
+    const share = parseSharePath(location.pathname)
     const q = new URLSearchParams(location.search)
-    selectedTeacher = q.get('teacher')
-    view = selectedTeacher || q.get('view') === 'teachers' ? 'teachers' : 'sessions'
+    selectedSession = null
+    selectedTeacher = null
+    view = 'sessions'
+    if (share?.kind === 'teacher') {
+      selectedTeacher = allTeachers.find(t => teacherSlug(t.name) === share.slug)?.name ?? null
+      view = 'teachers'
+    } else if (share?.kind === 'session') {
+      selectedSession = regularSessions.find(h => sessionSlug(h) === share.slug) ?? null
+    } else if (q.get('teacher')) {                 // older ?teacher=Name links
+      selectedTeacher = q.get('teacher')
+      view = 'teachers'
+    } else if (q.get('view') === 'teachers') {
+      view = 'teachers'
+    }
   }
+
+  const here = () => (selectedTeacher ? teacherPath(selectedTeacher) : view === 'teachers' ? '/?view=teachers' : '/')
 
   function setView(v) {
     if (v === view && !selectedTeacher) return
     view = v
     selectedTeacher = null
-    history.replaceState(null, '', v === 'teachers' ? '?view=teachers' : location.pathname)
+    history.replaceState(null, '', here())
   }
 
   function openTeacher(name) {
     selectedSession = null
     view = 'teachers'
     selectedTeacher = name
-    history.pushState({ teacher: name }, '', '?teacher=' + encodeURIComponent(name))
+    history.pushState({ teacher: name }, '', teacherPath(name))
     window.scrollTo({ top: 0 })
   }
 
   function closeTeacher() {
     if (history.state?.teacher) history.back()
-    else { selectedTeacher = null; history.replaceState(null, '', '?view=teachers') }
+    else { selectedTeacher = null; history.replaceState(null, '', here()) }
+  }
+
+  function openSession(h) {
+    selectedSession = h
+    history.pushState({ session: h.id }, '', sessionPath(h))
+  }
+
+  function closeSession() {
+    if (history.state?.session) history.back()
+    else { selectedSession = null; history.replaceState(null, '', here()) }
   }
 
   // ── Filter options ──
   const opt = (v, l = v) => ({ value: v, label: l })
   let speakerOptions = $derived([
     opt('', 'All'),
-    ...teachers.map(t => ({ value: t.name, label: t.name, hint: String(t.sessions.length) })),
+    ...teachers.map(t => ({ value: t.name, label: t.name, hint: String(t.active.length) })),
   ])
 
   function clearFilters() {
@@ -371,15 +394,21 @@
           All teachers
         </button>
         <div class="teacher-head">
-          <span class="t-avatar lg" aria-hidden="true">{initials(teacher.short)}</span>
+          <span class="t-avatar lg" aria-hidden="true">{initials(teacher.name)}</span>
           <div class="t-body">
             <h2 id="teacher-name" class="teacher-name">{teacher.name}</h2>
             <p class="t-meta">
-              {teacher.sessions.length} {teacher.sessions.length === 1 ? 'class' : 'classes'}
+              {teacher.active.length || teacher.sessions.length} {(teacher.active.length || teacher.sessions.length) === 1 ? 'class' : 'classes'}
               · <span class="cap">{[...teacher.langs].join(', ')}</span>
               · {dayList(teacher.days)}
+              {#if teacher.active.length && teacher.sessions.length > teacher.active.length}
+                · {teacher.sessions.length - teacher.active.length} more in Ramadan
+              {/if}
             </p>
           </div>
+        </div>
+        <div class="teacher-share">
+          <ShareBar teacher={{ name: teacher.name, sessions: teacher.active.length ? teacherSessions.filter(h => !hiddenNow(h)) : teacherSessions }} />
         </div>
         <div class="cards">
           {#each teacherSessions as halqah, i (halqah.id)}
@@ -402,11 +431,11 @@
           {#each shownTeachers as t, i (t.name)}
             <li style="--delay:{Math.min(i, 12) * 30}ms">
               <button class="teacher-row" onclick={() => openTeacher(t.name)}>
-                <span class="t-avatar" aria-hidden="true">{initials(t.short)}</span>
+                <span class="t-avatar" aria-hidden="true">{initials(t.name)}</span>
                 <span class="t-body">
                   <span class="t-name">{t.name}</span>
                   <span class="t-meta">
-                    {t.sessions.length} {t.sessions.length === 1 ? 'class' : 'classes'}
+                    {t.active.length} {t.active.length === 1 ? 'class' : 'classes'}
                     · <span class="cap">{[...t.langs].join(', ')}</span>
                     · {dayList(t.days)}
                   </span>
@@ -450,13 +479,14 @@
           <div
             class="card"
             style="--cat:{color}; --delay:{Math.min(i, 10) * 45}ms"
-            onclick={() => selectedSession = halqah}
+            onclick={() => openSession(halqah)}
             role="button"
             tabindex="0"
-            onkeydown={(e) => e.key === 'Enter' && (selectedSession = halqah)}
+            onkeydown={(e) => e.key === 'Enter' && openSession(halqah)}
           >
             <div class="card-top">
               <span class="cat-tag" style="--cat:{color}">{cat}</span>
+              {#if hiddenNow(halqah)}<span class="season-tag">Ramadan only</span>{/if}
               <button
                 class="save-btn"
                 class:saved={isSaved(halqah.id)}
@@ -502,10 +532,10 @@
   {#if selectedSession}
     {@const cat  = getCategoryName(selectedSession.category)}
     {@const color = catColor(cat)}
-    <div class="overlay" onclick={() => selectedSession = null} role="dialog" aria-modal="true" aria-label="Session details">
+    <div class="overlay" onclick={closeSession} role="dialog" aria-modal="true" aria-label="Session details">
       <div class="sheet" onclick={(e) => e.stopPropagation()}>
         <div class="sheet-handle" aria-hidden="true"></div>
-        <button class="sheet-close" onclick={() => selectedSession = null} aria-label="Close">
+        <button class="sheet-close" onclick={closeSession} aria-label="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M18 6L6 18M6 6l12 12"/>
           </svg>
@@ -569,6 +599,12 @@
               </div>
             </div>
           {/if}
+
+          {#if hiddenNow(selectedSession) && isRamadanOnly(selectedSession) && !ramadanNow}
+            <p class="season-note">This class runs in Ramadan. It shows on Discover when Ramadan starts.</p>
+          {/if}
+
+          <ShareBar session={selectedSession} />
 
           <div class="sheet-actions">
             <button
@@ -1008,6 +1044,18 @@
   .back-link:hover { background: var(--accent-wash); }
   .back-link svg { width: 16px; height: 16px; }
   .teacher-head { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.1rem; }
+  .teacher-share { margin: -.25rem 0 1.1rem; }
+  .season-tag {
+    margin-right: auto; margin-left: .4rem;
+    padding: .18rem .5rem; border-radius: 100px;
+    font-size: .62rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--ink-2); background: var(--paper-sunken);
+  }
+  .season-note {
+    margin: 0 0 .9rem; padding: .7rem .85rem;
+    border-radius: 10px; background: var(--accent-wash);
+    font-size: .82rem; color: var(--accent-deep); line-height: 1.45;
+  }
   .teacher-name { font-size: 1.2rem; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; margin: 0; }
 
   /* ── Results meta ── */

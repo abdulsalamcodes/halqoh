@@ -53,6 +53,15 @@ To add, change or remove a session, edit that file and commit it. Only entries w
   default; mark any other class with `"season": "ramadan"`, or give a tafsir class that runs
   all year `"season": "all-year"`.
 
+## Halqah: sharing and posters
+
+- Every teacher and session has its own page: `/teachers/<name>` and `/sessions/<title>`.
+  `npm run build` writes them from `sessions.json` (see `apps/halqah/share/`), each with its
+  own title and description, so a shared link shows a proper preview. They are in the sitemap.
+- Teacher pages and session details have **Share link** and **Poster** buttons. Posters
+  (1080 × 1350) are drawn on the device in `src/lib/poster.js`, with a QR code to the page;
+  on phones they can be shared straight to WhatsApp, or downloaded.
+
 ## Halqah: installable app (PWA)
 
 - The manifest and icons are generated at build time (`npm run images` redraws the icons
