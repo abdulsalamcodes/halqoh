@@ -1,0 +1,2240 @@
+{
+  "sessions": [
+    {
+      "id": "499e3f99-8bbd-4576-bcfc-5aa8d51e6a0e",
+      "created_at": "2026-04-24T12:56:44.710437+00:00",
+      "type": "halqah",
+      "title": "Assalatu Hour",
+      "summary": "Listen to Sheikh Sulaymon Muhammad ul Awwal Amubieya live on Radio 32FM 94.9, Ibadan every Friday morning",
+      "lecturer": "Sheikh Sulaymon Muhammad ul Awwal Amubieya",
+      "category": "{\"name\":\"General\"}",
+      "subcategory": "",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "Online",
+        "recurring": {
+          "days": [
+            5
+          ],
+          "end_time": "10:30",
+          "start_time": "09:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "Follow @32fm949ibadan on all Social Media ",
+            "platform": "Radio 32FM 94.9"
+          }
+        ]
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "d73c7f10-a28a-495d-bc04-9d0a712a3f19",
+      "created_at": "2025-07-03T09:19:50.00046+00:00",
+      "type": "halqah",
+      "title": "Explanation of Fadhlu-Ilmi-as-salaf alaa ilmi-l-khalaf",
+      "summary": "@ 5:00pm- Maghrib Join!!!! It's better to know  the methods of  our in acquisition of knowledge",
+      "lecturer": "Shaykh Abu Khadijah Shakir bin Yusuf As-Sanadiy",
+      "category": "{\"name\":\"Hadith Explanations\"}",
+      "subcategory": "",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "Hybrid",
+        "recurring": {
+          "days": [
+            5
+          ],
+          "end_time": "19:00",
+          "start_time": "17:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/alminhaajinstitute",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"d73c7f10-a28a-495d-bc04-9d0a712a3f19/cover_image\",\"id\":\"baba7c48-4b38-41d2-85e8-156cb75f7c3d\",\"fullPath\":\"events/d73c7f10-a28a-495d-bc04-9d0a712a3f19/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "92e094bd-7056-47b1-a4de-de2c0e4c98cc",
+      "created_at": "2025-04-20T21:33:39.145296+00:00",
+      "type": "halqah",
+      "title": "Explanation of the book اعمال القلوب( the spiritual acts of the heart)",
+      "summary": "The Prophet (عليه الصلاة والسلام)said:Beware! There is a piece of flesh in the body if it becomes good (reformed) the whole body becomes good but if it gets spoilt the whole body gets spoilt and that is the heart.",
+      "lecturer": "Sheikh Abdullah Aliyy Jabata",
+      "category": "{\"name\":\"Tasawwuf (Spirituality)\",\"index\":4}",
+      "subcategory": "Tazkiyah (Purification of the Soul)",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0
+          ],
+          "end_time": "",
+          "start_time": ""
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/MASJID123",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"92e094bd-7056-47b1-a4de-de2c0e4c98cc/cover_image\",\"id\":\"e3729076-d3ba-4b8f-8bac-016c542828cf\",\"fullPath\":\"events/92e094bd-7056-47b1-a4de-de2c0e4c98cc/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "e4ecce67-4652-4eb1-a681-2fe111d1245a",
+      "created_at": "2025-01-21T06:19:26.758989+00:00",
+      "type": "halqah",
+      "title": "Explanation of Ad-Daau Wad-Dawaau (The disease and The Cure)",
+      "summary": "Explanation of Ad-Daau Wad-Dawaau (The disease and The Cure) by Abu Naasir",
+      "lecturer": "As-Ṣhaykh Abu Nāsir Ibrahim AbdulRauf",
+      "category": "{\"name\":\"Personal Development and Productivity\",\"index\":18}",
+      "subcategory": "Spiritual Growth and Development",
+      "language": "english",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            2
+          ],
+          "end_time": "07:30",
+          "start_time": "06:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://us02web.zoom.us/j/75929042042?pwd=SVpjYndtU2REUC9wbisyRUxncGkydz09",
+            "platform": "zoom"
+          },
+          {
+            "link": "https://t.me/abunaasir",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"e4ecce67-4652-4eb1-a681-2fe111d1245a/cover_image\",\"id\":\"639cfe51-3844-48d3-8fbe-bee4422cbfbc\",\"fullPath\":\"events/e4ecce67-4652-4eb1-a681-2fe111d1245a/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "ff9f991d-fe21-4f53-b98b-8b241bf70900",
+      "created_at": "2024-08-19T16:01:09.208138+00:00",
+      "type": "halqah",
+      "title": "Friday Message l رسالة ٱبن ٱلقيم إلى أحد إخوانه [Ibn Qayyim's Letter to One of His Brothers]",
+      "summary": "An explanation of the book with clear and practical examples in present day live. The lecture has an engaging Q/A session where listeners can ask questions and get real time responses on different matters ranging from aqeedah, fiqh and Islamic matters.",
+      "lecturer": "Shaykh Abu Ahmad Sulaymaan Hamzah",
+      "category": "{\"name\":\"Personal Development and Productivity\",\"index\":18}",
+      "subcategory": "Spiritual Growth and Development",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            5
+          ],
+          "end_time": "07:30",
+          "start_time": "06:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "🕹 LIVE  📍 Friday Messages || 6:30am  🎙️with our Shaykh Aboo Ahmad Sulaymaan Hamzah حفظه الله [Yoruba]  📖I رسالة ٱبن ٱلقيم إلى أحد إخوانه [Ibn Qayyim's Letter to One of His Brothers]  https://t.me/+IQddYmbATEcyNDJk",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"ff9f991d-fe21-4f53-b98b-8b241bf70900/cover_image\",\"id\":\"75ffd6c8-f1c0-479f-9b45-c2796b410d5c\",\"fullPath\":\"events/ff9f991d-fe21-4f53-b98b-8b241bf70900/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "c1368247-1c86-4fd0-8adc-cc03d248e62d",
+      "created_at": "2024-08-03T12:42:54.197691+00:00",
+      "type": "halqah",
+      "title": "Tafseer suratul-baqorah",
+      "summary": "Tafseer suratul-baqorah ",
+      "lecturer": "Shaykh Abu Ahmad Sulaymaan Hamzah",
+      "category": null,
+      "subcategory": null,
+      "language": "english",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            5
+          ],
+          "end_time": "18:00",
+          "start_time": "16:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+IQddYmbATEcyNDJk",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "locDetails": "MasjidulSalam,Ibadan"
+        }
+      },
+      "cover_image": "{\"path\":\"c1368247-1c86-4fd0-8adc-cc03d248e62d/cover_image\",\"id\":\"f3aa2df3-bf1d-4135-933a-46fd19937f81\",\"fullPath\":\"events/c1368247-1c86-4fd0-8adc-cc03d248e62d/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "f2f5c99d-107b-4124-8ffc-8208671e2a87",
+      "created_at": "2024-07-30T06:45:58.539287+00:00",
+      "type": "halqah",
+      "title": "Sahihul Bukhari & Nooniyah al-Imaam Qahtani",
+      "summary": "Readings from the Sahih of Imam al-Bukhari & The Nooniyah of al-Imaam Qahtani",
+      "lecturer": "Shaykh Abu Hanoon",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            2
+          ],
+          "end_time": "08:00",
+          "start_time": "07:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+xR5G0mvscYM2YTM8",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {}
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "e9c6905a-63fb-4407-ac4e-885583f0333b",
+      "created_at": "2024-07-21T17:25:53.785693+00:00",
+      "type": "halqah",
+      "title": "Nisaa'u Ansaar (Women of Ansaar)",
+      "summary": "Nisaa'u Ansaar (Women of Ansaar)",
+      "lecturer": "Ustadh Saboor Abu Israaeel",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            6
+          ],
+          "end_time": "09:30",
+          "start_time": "08:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/markaz_aahli_athar?livestream=ffcadaca4abc45e765",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"e9c6905a-63fb-4407-ac4e-885583f0333b/cover_image\",\"id\":\"c6ffa9cd-a866-498e-80dd-f90509937475\",\"fullPath\":\"events/e9c6905a-63fb-4407-ac4e-885583f0333b/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "7bfa7ea4-bf06-4c0a-a7a0-2ea15ed831fd",
+      "created_at": "2024-07-20T19:28:12.666039+00:00",
+      "type": "halqah",
+      "title": "Hirasatul Fadeelah (Guarding the Virtuous Lady)",
+      "summary": "Hirasatul Fadeelah by Shaykh Bakr bn Abi Zayd, explains essential virtues that a believing woman must uphold, it entails a comprehensive reminder of the Islamic obligation of modesty and hijab. Also, It exposes the deceitful tactics of those who promote vice and warns the believing women to beware of their traps and encourages them to remain steadfast on the path of righteousness",
+      "lecturer": "Ustadh Abu Ja'far",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            5
+          ],
+          "end_time": "20:45",
+          "start_time": "19:15"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+HM7qQK4MR205OWRk",
+            "platform": ""
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"7bfa7ea4-bf06-4c0a-a7a0-2ea15ed831fd/cover_image\",\"id\":\"7e6b0a19-80bb-4adc-9c9e-6b6f42bad166\",\"fullPath\":\"events/7bfa7ea4-bf06-4c0a-a7a0-2ea15ed831fd/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "147ba1b3-fb3d-481a-b03c-21820fd010cc",
+      "created_at": "2024-07-20T09:55:38.564821+00:00",
+      "type": "halqah",
+      "title": "Explanation of Fiqhu Muyassar",
+      "summary": "Organized by Masjid Ahli Sunnah Wal Jamaah Ebuta Metta",
+      "lecturer": "Ustaadh Alli Abdulquadr Asaju",
+      "category": "{\"name\":\"Fiqh (Jurisprudence)\",\"index\":3}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            6
+          ],
+          "end_time": "21:00",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+O9jj0VciIVtmYjhk",
+            "platform": "telegram"
+          },
+          {
+            "link": "https://www.facebook.com/share/v/MS9gvcX3gQrs6xRN/?mibextid=qi2Omg",
+            "platform": "facebook"
+          }
+        ],
+        "offlineLocation": {
+          "venue": "Bola Street, Ebute-Metta, Nigeria",
+          "placeId": "EiFCb2xhIFN0cmVldCwgRWJ1dGUtTWV0dGEsIE5pZ2VyaWEiLiosChQKEglPjv6fg4w7EBEKGdUE0CmLJhIUChIJlbbOUoKMOxAR1nSx7N0qCzg",
+          "locDetails": "Bola by Jebba"
+        }
+      },
+      "cover_image": "{\"path\":\"147ba1b3-fb3d-481a-b03c-21820fd010cc/cover_image\",\"id\":\"765c29d6-c9a0-423b-ba28-043e7cadaefc\",\"fullPath\":\"events/147ba1b3-fb3d-481a-b03c-21820fd010cc/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "bd890f30-8229-4fd0-8d64-ebacf34bdce5",
+      "created_at": "2024-07-18T18:59:55.095468+00:00",
+      "type": "halqah",
+      "title": "Explanation of Al-Arba'oon An-Nawaawiy",
+      "summary": "Organized by Masjid Ahli Sunnah Wal Jamaah Ebuta Metta ",
+      "lecturer": "Ustaadh Anas Onibudo",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            5
+          ],
+          "end_time": "21:00",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+O9jj0VciIVtmYjhk",
+            "platform": "telegram"
+          },
+          {
+            "link": "https://www.facebook.com/share/v/MS9gvcX3gQrs6xRN/?mibextid=qi2Omg",
+            "platform": "facebook"
+          }
+        ],
+        "offlineLocation": {
+          "venue": "Bola Street, Ebute-Metta, Nigeria",
+          "placeId": "EiFCb2xhIFN0cmVldCwgRWJ1dGUtTWV0dGEsIE5pZ2VyaWEiLiosChQKEglPjv6fg4w7EBEKGdUE0CmLJhIUChIJlbbOUoKMOxAR1nSx7N0qCzg",
+          "locDetails": "Bola by Jebba"
+        }
+      },
+      "cover_image": "{\"path\":\"bd890f30-8229-4fd0-8d64-ebacf34bdce5/cover_image\",\"id\":\"e1f05f90-096f-44e8-9cec-ade9ad39716f\",\"fullPath\":\"events/bd890f30-8229-4fd0-8d64-ebacf34bdce5/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "b6f6a3af-18ba-44cd-b7e3-67972871edb0",
+      "created_at": "2024-07-17T19:17:17.887651+00:00",
+      "type": "halqah",
+      "title": "Manhaj as-Saalikin",
+      "summary": "Reading from the book *Manhaj as-Saalikin* by Shaykh as-Sa'di (Concise of Fiqh).",
+      "lecturer": "Al ustaadh Ad duktoor Kamaludeen Ajijolakewu",
+      "category": "{\"name\":\"Fiqh (Jurisprudence)\",\"index\":3}",
+      "subcategory": "Contemporary Fiqh Issues",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            3
+          ],
+          "end_time": "20:40",
+          "start_time": "19:15"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/imamajijolakewu",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": "Sanrab Bus Stop, Tanke Road, Ilorin, Nigeria",
+          "placeId": "ChIJjdtUQ-hMNhARW_A71t3KU10"
+        }
+      },
+      "cover_image": "{\"path\":\"b6f6a3af-18ba-44cd-b7e3-67972871edb0/cover_image\",\"id\":\"a58884cb-3b5d-4532-ae6c-b7c885a590b7\",\"fullPath\":\"events/b6f6a3af-18ba-44cd-b7e3-67972871edb0/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "3ba8a4b5-a1fb-4a5f-a30f-30ae48312b0c",
+      "created_at": "2024-07-17T18:52:31.54281+00:00",
+      "type": "halqah",
+      "title": "Explanation of Saheeh Fiqh Sunnah (Marital Affairs)",
+      "summary": "Organized by Masjid Ahli Sunnah wa Jamaah Ebuta Metta Lagos",
+      "lecturer": "Ustaadh Alli Abdulquadr Asaju",
+      "category": "{\"name\":\"Fiqh (Jurisprudence)\",\"index\":3}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            4
+          ],
+          "end_time": "21:00",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+O9jj0VciIVtmYjhk",
+            "platform": "telegram"
+          },
+          {
+            "link": "https://www.facebook.com/share/v/k4WTdqY1pNjQzXL3/?mibextid=qi2Omg",
+            "platform": "facebook"
+          }
+        ],
+        "offlineLocation": {
+          "venue": "Bola Street, Ebute-Metta, Nigeria",
+          "placeId": "EiFCb2xhIFN0cmVldCwgRWJ1dGUtTWV0dGEsIE5pZ2VyaWEiLiosChQKEglPjv6fg4w7EBEKGdUE0CmLJhIUChIJlbbOUoKMOxAR1nSx7N0qCzg",
+          "locDetails": "Bola by Jebba"
+        }
+      },
+      "cover_image": "{\"path\":\"3ba8a4b5-a1fb-4a5f-a30f-30ae48312b0c/cover_image\",\"id\":\"52fa2263-7070-46ac-805e-145f00f15ff1\",\"fullPath\":\"events/3ba8a4b5-a1fb-4a5f-a30f-30ae48312b0c/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "614dfb67-17f6-4f80-8318-6925ed470505",
+      "created_at": "2024-07-14T17:39:46.554737+00:00",
+      "type": "halqah",
+      "title": "Explanation of Usool Thalaatha",
+      "summary": "Weekly Halqah at Masjid Ahli Sunnah Wal Jamaah Ebuta Metta Lagos",
+      "lecturer": "Ustaadh AbdulHameed Zubayr",
+      "category": "{\"name\":\"Aqidah (Theology)\"}",
+      "subcategory": "",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "recurring": {
+          "days": [
+            3
+          ],
+          "end_time": "21:00",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+O9jj0VciIVtmYjhk",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"614dfb67-17f6-4f80-8318-6925ed470505/cover_image\",\"id\":\"bac60149-02d1-4ddf-82d2-016596fbb67d\",\"fullPath\":\"events/614dfb67-17f6-4f80-8318-6925ed470505/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "6dc21ba3-f668-4c20-b6e0-cd08a33df4dd",
+      "created_at": "2024-07-09T18:36:15.814009+00:00",
+      "type": "halqah",
+      "title": "Explanation Of Ummudatul Ahkaam",
+      "summary": "Explanation Of Ummudatul Ahkaam",
+      "lecturer": "Ustaadh Abu Ayman Al-Asaliyy Al-Misry",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            2
+          ],
+          "end_time": "20:45",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/abuayman01",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"6dc21ba3-f668-4c20-b6e0-cd08a33df4dd/cover_image\",\"id\":\"bcc64e15-fac9-4a58-8c71-f3ad7eafa77e\",\"fullPath\":\"events/6dc21ba3-f668-4c20-b6e0-cd08a33df4dd/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "e604cb06-1d47-45ef-ad7b-fb4aa33bd49f",
+      "created_at": "2024-07-07T13:51:51.439354+00:00",
+      "type": "halqah",
+      "title": "Sunday Halqah",
+      "summary": "Explanation of Books different books, ranging from Fiqh to Tawheed and many others.",
+      "lecturer": "As-Ṣhaykh Abu Nāsir Ibrahim AbdulRauf",
+      "category": null,
+      "subcategory": null,
+      "language": "english",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0
+          ],
+          "end_time": "18:40",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/abunaasir?livestream",
+            "platform": "telegram"
+          },
+          {
+            "link": "https://us02web.zoom.us/j/75929042042?pwd=SVpjYndtU2REUC9wbisyRUxncGkydz09",
+            "platform": "zoom"
+          },
+          {
+            "link": "",
+            "platform": ""
+          }
+        ],
+        "offlineLocation": {
+          "venue": "Alekuwodo Street, Osogbo, Nigeria",
+          "placeId": "EiFBbGVrdXdvZG8gU3RyZWV0LCBPc29nYm8sIE5pZ2VyaWEiLiosChQKEgm7gwdV6oc3EBHhwIhDNLaDPhIUChIJ_bhJyeSHNxARd5L1ABYsxjM"
+        }
+      },
+      "cover_image": "{\"path\":\"e604cb06-1d47-45ef-ad7b-fb4aa33bd49f/cover_image\",\"id\":\"81bf7a04-81f0-4bdb-91f1-1522ce2a5694\",\"fullPath\":\"events/e604cb06-1d47-45ef-ad7b-fb4aa33bd49f/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "676b395e-6880-44e4-b97d-d56934d5fe94",
+      "created_at": "2024-07-07T13:47:39.740981+00:00",
+      "type": "halqah",
+      "title": "Hudan Wa Bushrah - Tafsirul-Qur'an In Ramadan",
+      "summary": "Explanation of the Quran",
+      "lecturer": "Shaykh Dr. Sharafuddeen Gbadebo Raaji",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "18:30",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/joinchat/AAAAAFBqo6yHZp1920H73g",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"676b395e-6880-44e4-b97d-d56934d5fe94/cover_image\",\"id\":\"ca6a970d-f3a9-404b-96d6-3824f6d1a8fe\",\"fullPath\":\"events/676b395e-6880-44e4-b97d-d56934d5fe94/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "7d96f773-6463-4985-a510-a907e747fd9c",
+      "created_at": "2024-07-05T18:43:20.433201+00:00",
+      "type": "halqah",
+      "title": "Tefseer Of The Quran",
+      "summary": "Explanation of Suratul Maidah ",
+      "lecturer": "Shaykh Abu Abdis-Salaam Al-Mufty",
+      "category": "{\"name\":\"Quran Studies\",\"index\":0}",
+      "subcategory": "Tafsir (Interpretation)",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "end_time": "18:30",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+U9B9344tU70dzJp-",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"7d96f773-6463-4985-a510-a907e747fd9c/cover_image\",\"id\":\"68104a06-ef9a-46bf-910f-47758be87621\",\"fullPath\":\"events/7d96f773-6463-4985-a510-a907e747fd9c/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "46a2997b-c1ea-4c66-bdc1-f9ff13da3226",
+      "created_at": "2024-07-04T20:57:40.599898+00:00",
+      "type": "halqah",
+      "title": "Explanation Of Bulugul Muraam",
+      "summary": "Detailed Explanation Of Bulugul Maraam",
+      "lecturer": "Shaykh Dr. Sharafuddeen Gbadebo Raaji",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            4
+          ],
+          "end_time": "20:45",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://www.facebook.com/share/v/Q1qKEbXtmeNacdsQ/?mibextid=oFDknk",
+            "platform": "facebook"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"46a2997b-c1ea-4c66-bdc1-f9ff13da3226/cover_image\",\"id\":\"47ddd88a-ce47-48d2-ace5-bce63b920236\",\"fullPath\":\"events/46a2997b-c1ea-4c66-bdc1-f9ff13da3226/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "99c31ef1-50d2-4cc8-aa43-16558818b025",
+      "created_at": "2024-07-04T19:01:14.589152+00:00",
+      "type": "halqah",
+      "title": "Kitabul Adkaar",
+      "summary": "Explanation of Kitabul Adkaar",
+      "lecturer": "Shaykh Abu Khadijah Shakir bin Yusuf As-Sanadiy",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            4
+          ],
+          "end_time": "21:00",
+          "start_time": "19:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://us06web.zoom.us/j/2193531235?pwd=MPbs1lnbGx1KHLrbl2ladkbZ8ZWH8r.1&omn=88623686948",
+            "platform": "zoom"
+          },
+          {
+            "link": "https://t.me/alminhaajinstitute?livestream",
+            "platform": "telegram"
+          },
+          {
+            "link": "https://web.facebook.com/share/2KZX5V6Ws97Ni223/",
+            "platform": "facebook"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"99c31ef1-50d2-4cc8-aa43-16558818b025/cover_image\",\"id\":\"5b20580f-ac8a-47ad-b0ad-cf5cdc09cb4f\",\"fullPath\":\"events/99c31ef1-50d2-4cc8-aa43-16558818b025/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "790f833c-b5d8-40d6-8d5c-8e17bfd9a7a0",
+      "created_at": "2024-07-03T19:34:59.193168+00:00",
+      "type": "halqah",
+      "title": "Explanation Of Riyadhul Sooliheen",
+      "summary": "Explanation Of Riyadhul Sooliheen ",
+      "lecturer": "Shaykh Dr. Sharafuddeen Gbadebo Raaji",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            3
+          ],
+          "end_time": "20:45",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://facebook.com/profile.php?id=100080329844235&sk=live_videos",
+            "platform": "facebook"
+          },
+          {
+            "link": "https://t.me/DrSharaff",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"790f833c-b5d8-40d6-8d5c-8e17bfd9a7a0/cover_image\",\"id\":\"92d7672f-3420-4dc5-bc7a-d521a77f8509\",\"fullPath\":\"events/790f833c-b5d8-40d6-8d5c-8e17bfd9a7a0/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "61ab311b-8c4e-4ed1-a4ec-9fb28032b65e",
+      "created_at": "2024-07-02T07:06:44.835441+00:00",
+      "type": "halqah",
+      "title": "Explanation Of ‘AlaaamuS-Sunnatul Manshurah",
+      "summary": "Learning of Tawhid is rudiment on every believer in Allah and His Messenger!",
+      "lecturer": "Shaykh Yusuf Ismail Abiola Abu Musaddiq",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            6
+          ],
+          "end_time": "16:00",
+          "start_time": "14:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+x9uT9hAPbjhlYjg0",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"61ab311b-8c4e-4ed1-a4ec-9fb28032b65e/cover_image\",\"id\":\"c3768f29-3e82-40d1-9eb8-16eb7563fd74\",\"fullPath\":\"events/61ab311b-8c4e-4ed1-a4ec-9fb28032b65e/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "01947999-ce94-456b-8b96-96602d016333",
+      "created_at": "2024-07-01T18:07:58.393321+00:00",
+      "type": "halqah",
+      "title": "Explanation Of The Book Al-Qawaneenul-Fiqhiyyah",
+      "summary": "Detailed Explanation Of The Book Al-Qawaneenul-Fiqhiyyah By Ibn Juzaeyy",
+      "lecturer": "Shaykh Dr. Sharafuddeen Gbadebo Raaji",
+      "category": "{\"name\":\"Fiqh (Jurisprudence)\",\"index\":3}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            1
+          ],
+          "end_time": "20:30",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://www.facebook.com/profile.php?id=100080329844235&mibextid=LQQJ4d",
+            "platform": "facebook"
+          },
+          {
+            "link": "https://t.me/DrSharaff",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": "Al-Madeenah Central Mosque Olukoko branch, Ogbomosho, Nigeria",
+          "placeId": "ChIJ94d7RnQNNxARjc3ohEdbXSU",
+          "locDetails": " Al-Madeenah Masjid, Adenike"
+        }
+      },
+      "cover_image": "{\"path\":\"01947999-ce94-456b-8b96-96602d016333/cover_image\",\"id\":\"9bca8aef-5a5a-4d90-8c5e-dacee926ca84\",\"fullPath\":\"events/01947999-ce94-456b-8b96-96602d016333/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "3a30b1c9-b33c-4441-9a41-17c86c60a5bb",
+      "created_at": "2024-06-07T10:31:03.934551+00:00",
+      "type": "halqah",
+      "title": "Fajr Talk",
+      "summary": "Useful Means For Happy Life(الوسائل المفيدة للحياة السعيدة)",
+      "lecturer": "Shaykh Abu Ahmad Sulaymaan Hamzah",
+      "category": "{\"name\":\"Health and Wellness\",\"index\":13}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            5
+          ],
+          "end_time": "07:30",
+          "start_time": "06:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+IQddYmbATEcyNDJk",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"3a30b1c9-b33c-4441-9a41-17c86c60a5bb/cover_image\",\"id\":\"e63002ae-ee0f-4ccc-837b-22c44238369e\",\"fullPath\":\"events/3a30b1c9-b33c-4441-9a41-17c86c60a5bb/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "fc9c22fa-88ad-4c72-955d-2b6038010c86",
+      "created_at": "2024-06-02T19:03:22.977455+00:00",
+      "type": "halqah",
+      "title": "Reading of Ad-Daau Wad-Dawaa",
+      "summary": "Explaining the diseases of the mind and its cure. ",
+      "lecturer": "Shaykh Abu Abdis-Salaam Al-Mufty",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0
+          ],
+          "end_time": "20:30",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+U9B9344tU70dzJp-",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"fc9c22fa-88ad-4c72-955d-2b6038010c86/cover_image\",\"id\":\"baba9bd7-4406-4872-b20e-fc87b95d7a5c\",\"fullPath\":\"events/fc9c22fa-88ad-4c72-955d-2b6038010c86/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "0251bc9a-900a-4923-988e-a8aa94d41c25",
+      "created_at": "2024-06-01T19:03:21.305956+00:00",
+      "type": "halqah",
+      "title": "Explanation of The Books Al-‘Aqeedatul AwwaLan & Ahkaamul Maulud",
+      "summary": "In this class, students learn the importance and significance of At-Tawheed as the first thing to learn as a Muslim and also the rulings relating to raising a child in Islam. ",
+      "lecturer": "Shaykh Abu Abdis-Salaam Al-Mufty",
+      "category": "{\"name\":\"Aqidah (Islamic Creed)\",\"index\":2}",
+      "subcategory": "Tawhid (Oneness of Allah)",
+      "language": "yoruba",
+      "tags": [
+        "islam"
+      ],
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            6
+          ],
+          "end_time": "20:20",
+          "start_time": "19:10"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+U9B9344tU70dzJp-",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"0251bc9a-900a-4923-988e-a8aa94d41c25/cover_image\",\"id\":\"7b6502ec-a728-4486-8323-dee886fc6c08\",\"fullPath\":\"events/0251bc9a-900a-4923-988e-a8aa94d41c25/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "6c420ccc-1343-4360-9ec8-2d221dccfe8a",
+      "created_at": "2024-06-01T17:10:29.954372+00:00",
+      "type": "halqah",
+      "title": "Tafseer of the Qur'an",
+      "summary": "Exegesis of the verses of The Noble speech of Allah.",
+      "lecturer": "Shaykh Habeebullaah Abdurrahman Al-Edewee",
+      "category": "{\"name\":\"Quran Studies\",\"index\":0}",
+      "subcategory": "Tafsir (interpretation)",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            4
+          ],
+          "end_time": "20:00",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://www.facebook.com/maqisede/",
+            "platform": "facebook"
+          }
+        ],
+        "offlineLocation": {
+          "venue": "Ede, Osun, Nigeria",
+          "placeId": "ChIJbc84AbIpOBARszg5cNG8rjs"
+        }
+      },
+      "cover_image": "{\"path\":\"6c420ccc-1343-4360-9ec8-2d221dccfe8a/cover_image\",\"id\":\"26bc0df6-ffe7-42e0-9de0-78062bda544a\",\"fullPath\":\"events/6c420ccc-1343-4360-9ec8-2d221dccfe8a/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "ac91e142-e6bc-45ce-8a34-39ece736972b",
+      "created_at": "2024-06-01T17:05:00.984629+00:00",
+      "type": "halqah",
+      "title": "Al-Adabul Mufrad",
+      "summary": "Lessons on lofty manners expected of Muslims.  The book was authored by Imam Bukhari and it contains Hadiths regarding the subject of manners.",
+      "lecturer": "Shaykh Habeebullaah Abdurrahman Al-Edewee",
+      "category": "{\"name\":\"Hadith Explanations\",\"index\":1}",
+      "subcategory": "Prophetic Traditions and Sunnah",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            2
+          ],
+          "end_time": "20:00",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://www.facebook.com/maqisede/",
+            "platform": "facebook"
+          }
+        ],
+        "offlineLocation": {
+          "venue": "Ede, Osun, Nigeria",
+          "placeId": "ChIJbc84AbIpOBARszg5cNG8rjs"
+        }
+      },
+      "cover_image": "{\"path\":\"ac91e142-e6bc-45ce-8a34-39ece736972b/cover_image\",\"id\":\"f3d41be7-d0c9-4f0e-bf6e-2fb55654257a\",\"fullPath\":\"events/ac91e142-e6bc-45ce-8a34-39ece736972b/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "8833f95a-0cb0-494f-9644-e0598fcfede4",
+      "created_at": "2024-06-01T16:53:39.251032+00:00",
+      "type": "halqah",
+      "title": "Ahkãmul Janaaiz",
+      "summary": "Beneficial lessons on the rulings pertaining to a dead Muslim. to ",
+      "lecturer": "Shaykh Abu Khadijah Shakir bin Yusuf As-Sanadiy",
+      "category": "{\"name\":\"Fiqh (Jurisprudence)\",\"index\":3}",
+      "subcategory": "Comparative Fiqh",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            6
+          ],
+          "end_time": "19:00",
+          "start_time": "17:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/alminhaajinstitute",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"8833f95a-0cb0-494f-9644-e0598fcfede4/cover_image\",\"id\":\"0ff25c88-2bfb-4af0-b54d-6e35ca14c20f\",\"fullPath\":\"events/8833f95a-0cb0-494f-9644-e0598fcfede4/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "b42f1bc0-7fd6-4dad-892e-23d7f2189c4d",
+      "created_at": "2024-05-30T19:00:36.220366+00:00",
+      "type": "halqah",
+      "title": "Reading Of Sifatus-Solaatun-Nabbiyy & Soheehut-Targbeeb Wa Tarheeb",
+      "summary": "Students gets to learn the prayer of the Prophet from Takbeer to Tesleem and explanation of the Book “Targbeeb Wa Tarheeb”",
+      "lecturer": "Shaykh Abu Abdis-Salaam Al-Mufty",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            4
+          ],
+          "end_time": "20:30",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+U9B9344tU70dzJp-",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"b42f1bc0-7fd6-4dad-892e-23d7f2189c4d/cover_image\",\"id\":\"d3e923a5-bb63-4293-b153-8035cd8c6edb\",\"fullPath\":\"events/b42f1bc0-7fd6-4dad-892e-23d7f2189c4d/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "ab66fbb9-e49f-4dc5-9a43-4a50eba9fbf5",
+      "created_at": "2024-05-30T13:42:36.521765+00:00",
+      "type": "halqah",
+      "title": "Tefseer class",
+      "summary": "Tefseer class ",
+      "lecturer": "Shaykh AbdulWahab Abubakri Ajia",
+      "category": "{\"name\":\"Tafseer (Quran Interpretation)\",\"index\":2}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            5,
+            6
+          ],
+          "end_time": "19:00",
+          "start_time": "17:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/SheikhAjiasLectures",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"ab66fbb9-e49f-4dc5-9a43-4a50eba9fbf5/cover_image\",\"id\":\"cd49d1c2-ef39-4157-93fd-b0f47593a1cd\",\"fullPath\":\"events/ab66fbb9-e49f-4dc5-9a43-4a50eba9fbf5/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "f6918ba8-f554-46ea-a581-6de46aeea364",
+      "created_at": "2024-05-30T13:10:03.515322+00:00",
+      "type": "halqah",
+      "title": "Explanation of Bulugul-marom",
+      "summary": "Ṣhaykh Ajia's weekly classes ",
+      "lecturer": "Shaykh AbdulWahab Abubakri Ajia",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            2
+          ],
+          "end_time": "20:15",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/SheikhAjiasLectures?videochat",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"f6918ba8-f554-46ea-a581-6de46aeea364/cover_image\",\"id\":\"c1b84173-780b-4949-aebb-af694a02a7a8\",\"fullPath\":\"events/f6918ba8-f554-46ea-a581-6de46aeea364/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "4891671f-1405-4750-9cee-66b8f8a47458",
+      "created_at": "2024-05-30T13:03:59.143667+00:00",
+      "type": "halqah",
+      "title": "Explanation of Ar-risaalah",
+      "summary": "Ṣhaykh Ajia's weekly classes ",
+      "lecturer": "Shaykh AbdulWahab Abubakri Ajia",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            1,
+            3
+          ],
+          "end_time": "20:15",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/SheikhAjiasLectures?videochat",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"4891671f-1405-4750-9cee-66b8f8a47458/cover_image\",\"id\":\"abdfa0e6-15b2-43af-a486-81e7b35cb2ce\",\"fullPath\":\"events/4891671f-1405-4750-9cee-66b8f8a47458/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "81c3f812-2c17-4b2a-9431-11311d092656",
+      "created_at": "2024-05-29T20:36:01.807238+00:00",
+      "type": "halqah",
+      "title": "'Uddatus-Saabireen",
+      "summary": "Reading of 'Uddatus-Saabireen",
+      "lecturer": "Shaykh Abu Khadijah Shakir bin Yusuf As-Sanadiy",
+      "category": null,
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            1
+          ],
+          "end_time": "20:30",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://www.facebook.com/share/v/B3j6E9EgS1TBHEZm/?mibextid=WC7FNe",
+            "platform": "facebook"
+          },
+          {
+            "link": "https://t.me/alminhaajinstitute",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": "Masjid Al-Imam Al-Bukhari, Balogun Oko Ọmọ, Oke Ogun, Nigeria",
+          "placeId": "ChIJWfeTXZlNNhARFN9kooMGo2A"
+        }
+      },
+      "cover_image": "{\"path\":\"81c3f812-2c17-4b2a-9431-11311d092656/cover_image\",\"id\":\"afdac37d-7519-43b4-a02d-948cb357ac86\",\"fullPath\":\"events/81c3f812-2c17-4b2a-9431-11311d092656/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "abdd9487-b29c-4a16-8d28-ca736ac1599e",
+      "created_at": "2024-05-28T19:06:25.96641+00:00",
+      "type": "halqah",
+      "title": "Explanation of Bulughul-Maraam and Mawsu’aatul Manaahi As-Shari’iyyat",
+      "summary": "The book being read is a book on Fiqh. The explanation employed is the book: Subulus-Salaam Of Imam Shawkaany. In the class, you benefit from the Shaykh’s explanation and clarification of Fiqh Matters.",
+      "lecturer": "Shaykh Abu Abdis-Salaam Al-Mufty",
+      "category": "{\"name\":\"Fiqh (Jurisprudence)\",\"index\":3}",
+      "subcategory": "Comparative Fiqh",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            2
+          ],
+          "end_time": "20:30",
+          "start_time": "19:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+U9B9344tU70dzJp-",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"abdd9487-b29c-4a16-8d28-ca736ac1599e/cover_image\",\"id\":\"fd51f603-b931-4e19-9556-5534c8c03e7b\",\"fullPath\":\"events/abdd9487-b29c-4a16-8d28-ca736ac1599e/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "0ddf2622-e98f-4545-9eae-f7c1470578cb",
+      "created_at": "2024-05-28T16:20:42.160178+00:00",
+      "type": "halqah",
+      "title": "Explanation Of Al-Adab Al-Mufrad",
+      "summary": "Explanation Of Al-Adab Al-Mufrad",
+      "lecturer": "As-Ṣhaykh Abu Nāsir Ibrahim AbdulRauf",
+      "category": "{\"name\":\"Hadith Explanations\",\"index\":1}",
+      "subcategory": null,
+      "language": "english",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            6
+          ],
+          "end_time": "07:30",
+          "start_time": "06:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/abunaasir?livestream",
+            "platform": "telegram"
+          },
+          {
+            "link": "https://us02web.zoom.us/j/75929042042?pwd=SVpjYndtU2REUC9wbisyRUxncGkydz09",
+            "platform": "zoom"
+          }
+        ]
+      },
+      "cover_image": "{\"path\":\"0ddf2622-e98f-4545-9eae-f7c1470578cb/cover_image\",\"id\":\"b0334374-b127-4d21-94fd-ae187e7007c8\",\"fullPath\":\"events/0ddf2622-e98f-4545-9eae-f7c1470578cb/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "e43ea70c-329e-4c72-ae21-1177b5deb23a",
+      "created_at": "2024-05-28T16:07:41.811306+00:00",
+      "type": "halqah",
+      "title": "Reading of Tayseer Kareem Rahman",
+      "summary": "Reading of Tayseer Kareem Rahman",
+      "lecturer": "Shaykh Dr. Faadhil Abiola Al-Imam",
+      "category": "{\"name\":\"Quran Studies\",\"index\":0}",
+      "subcategory": "Tafsir (Interpretation)",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "16:00",
+          "start_time": "14:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/drfadilalimam?livestream*",
+            "platform": "telegram"
+          },
+          {
+            "link": "https://youtube.com/@centerforahlu-sunnahwaljam7790?si=taDXzWzVo-WPTXnU",
+            "platform": "youtube"
+          },
+          {
+            "link": "https://www.facebook.com/centerforahlusunnah/videos/1707705293306490/?app=fbl.*",
+            "platform": "facebook"
+          }
+        ],
+        "offlineLocation": {}
+      },
+      "cover_image": "{\"path\":\"e43ea70c-329e-4c72-ae21-1177b5deb23a/cover_image\",\"id\":\"9da2597b-b1f5-41f1-88fc-96c360b8e263\",\"fullPath\":\"events/e43ea70c-329e-4c72-ae21-1177b5deb23a/cover_image\"}",
+      "status": "published"
+    },
+    {
+      "id": "f06751c8-d3aa-4ce1-afc5-94a5e04c7125",
+      "created_at": "2024-05-26T14:43:34.098964+00:00",
+      "type": "halqah",
+      "title": "Sharh Aqeedatu waseetiyah",
+      "summary": "Explanation of Aqeedatu waseetiyah of Shaykul Islam ibn Taymeeyah",
+      "lecturer": "Abu AbdirRahman Al-Atharee",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            1
+          ],
+          "end_time": "21:15",
+          "start_time": "20:30"
+        },
+        "onlineLinks": [],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "8d3d04ad-6c1a-4f55-8a4a-7ad501e3df44",
+      "created_at": "2024-03-28T13:33:16.681189+00:00",
+      "type": "halqah",
+      "title": "Tafseeru-l-Qur'ān",
+      "summary": "No Description",
+      "lecturer": "Shaykh Habeebullaah Abdurrahman Al-Edewee",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "offline-online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "19:00",
+          "start_time": "17:40"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://www.facebook.com/Maqisede?mibextid=ZbWKwL",
+            "platform": "facebook"
+          }
+        ],
+        "offlineLocation": {
+          "venue": "Maqra'ah Islamic Academy, AlEdewee Street, Ede, Osun state. ",
+          "placeId": "ChIJbc84AbIpOBARszg5cNG8rjs",
+          "locDetails": "Ede, Osun, Nigeria"
+        }
+      },
+      "cover_image": null,
+      "status": "published",
+      "season": "ramadan"
+    },
+    {
+      "id": "4ffd3ee3-4e8f-437a-bafd-42d8d3187fb1",
+      "created_at": "2024-03-24T09:22:28.009247+00:00",
+      "type": "halqah",
+      "title": "Sunday halqoh",
+      "summary": "Every Sunday Morning Halqoh",
+      "lecturer": "Imaam Faarooq Al-Egbaawiy",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0
+          ],
+          "end_time": "01:00",
+          "start_time": "11:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/daarusalaam",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "23407deb-e6b2-442e-8163-a3587a0d45bc",
+      "created_at": "2024-03-24T09:21:02.225214+00:00",
+      "type": "halqah",
+      "title": "Kitaabul Adhkaar",
+      "summary": "Explanation of Kitaabul Adhkaar of Al-Imaam An-Nawawiy ",
+      "lecturer": "Imaam Faarooq Al-Egbaawiy",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "english",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            3
+          ],
+          "end_time": "10:00",
+          "start_time": "09:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/daarusalaam",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "efc7e7e5-d524-47e0-b1f2-8fd417fef62f",
+      "created_at": "2024-03-24T08:29:33.92454+00:00",
+      "type": "halqah",
+      "title": "Reading and Explanation of Usool As-Sunnah of Imam Ahmad bn Hambal",
+      "summary": "Every Mondays in Ramadan",
+      "lecturer": "Abu AbdirRahman Al-Atharee",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            1
+          ],
+          "end_time": "16:00",
+          "start_time": "13:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/deenissincereadvice",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "6bdd525f-f993-4aa4-97c9-e73c46a39729",
+      "created_at": "2024-03-23T14:24:33.934101+00:00",
+      "type": "halqah",
+      "title": "Masjid Al-Imam Al-Bukhari Annual Ramadan Lecture",
+      "summary": "The Tafsir of Juz 'Amma will be the topic for the weekdays. Also, meet other Islamic Scholars during the weekend as they discuss about Topics on Tawheed, Aqeedah and other aspect of  Islamic teachings.",
+      "lecturer": "Al-Ustadh Shaakir BN Yuusuf Abu Khadeejah As-Sanadee, Ustadh Mikaeel Mutalib Abu Nabeela, Ustadh Sheriff Owolarafe Abu Abdur-rahman and others.",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "18:30",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/alminhaajinstitute",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published",
+      "season": "ramadan"
+    },
+    {
+      "id": "547466c6-ffb6-481c-9c68-5b81420a7303",
+      "created_at": "2024-03-22T18:21:22.971099+00:00",
+      "type": "halqah",
+      "title": "Lessons from the life of Umar Bn Khatob",
+      "summary": "No Description",
+      "lecturer": "Ustadh Abu Ja'far",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            5
+          ],
+          "end_time": "18:30",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+HM7qQK4MR205OWRk",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "55b1b538-2d62-4ac8-abb2-2de64875edaf",
+      "created_at": "2024-03-22T09:01:17.374963+00:00",
+      "type": "halqah",
+      "title": "Friday Halqah",
+      "summary": "Explanation of Kitaabul Kabaair",
+      "lecturer": "As-Ṣhaykh Abu Nāsir Ibrahim AbdulRauf",
+      "category": "{\"name\":\"General\"}",
+      "subcategory": "",
+      "language": "english",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "recurring": {
+          "days": [
+            5
+          ],
+          "end_time": "17:30",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://us02web.zoom.us/j/75929042042?pwd=SVpjYndtU2REUC9wbisyRUxncGkydz09",
+            "platform": "zoom"
+          }
+        ]
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "3aabdfc5-233e-494f-9be3-1f7eded8def2",
+      "created_at": "2024-03-22T08:04:24.593607+00:00",
+      "type": "halqah",
+      "title": "Bayt Mubārak (The Blessed Home)",
+      "summary": "Bayt Mubārak (The Blessed Home)",
+      "lecturer": "Shaykh Abu Ahmad Sulaymaan Hamzah",
+      "category": "{\"name\":\"General\"}",
+      "subcategory": "",
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "Hybrid",
+        "recurring": {
+          "days": [
+            2
+          ],
+          "end_time": "18:30",
+          "start_time": "17:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/qalbusaleemibadan?livestream=6ebe143c0a9904a53d",
+            "platform": "telegram"
+          }
+        ]
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "ab185307-f330-4d00-921b-903b6da5cd3e",
+      "created_at": "2024-03-21T16:16:53.618625+00:00",
+      "type": "halqah",
+      "title": "Fajr Talk",
+      "summary": "Reading of \"Some Benefits In Soorah Al-Faatiah\" by Al-Imaam Ibn Abdi-l-Wahaab [rahimahuLlaah]with the explanation of: Ash-Shaykh Saalih Al-Fawzaan [hafidhahuLlaah]",
+      "lecturer": "Ustadh Saboor Abu Israaeel",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "end_time": "07:00",
+          "start_time": "06:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/markaz_aahli_athar",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "98fc710a-cc18-4574-9b82-ec1e1de080aa",
+      "created_at": "2024-03-21T13:09:11.761711+00:00",
+      "type": "halqah",
+      "title": "Explanation of Kitabul Tawheed",
+      "summary": "No Description",
+      "lecturer": "Shaykh Abu Hanoon",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "15:30",
+          "start_time": "14:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+21e06ydboKM5YzA0",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published",
+      "season": "ramadan"
+    },
+    {
+      "id": "f8f218bf-a27e-4905-960f-8c54c0729fcb",
+      "created_at": "2024-03-18T14:23:45.303426+00:00",
+      "type": "halqah",
+      "title": "Ramadan Tesfseer",
+      "summary": "No Description",
+      "lecturer": "Ustaadh Alli Abdulquadr Asaju",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "19:00",
+          "start_time": "17:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+O9jj0VciIVtmYjhk",
+            "platform": "telegram"
+          },
+          {
+            "link": "https://www.facebook.com/mahadabdullahbnabass",
+            "platform": "facebook"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published",
+      "season": "ramadan"
+    },
+    {
+      "id": "cacb2b2a-a61a-4c3e-b9d5-0184a626ceeb",
+      "created_at": "2024-03-16T17:03:15.895308+00:00",
+      "type": "halqah",
+      "title": "Ar-Risaalah(Fiqh)",
+      "summary": "These classes only happen during Ramadan.\r\nPhysical Lecture happens at Jaami' Shaykh Haamid Al-hujayli, Zone G, Tobah Street, Gaa Zaka, Ilorin, Kwara State.",
+      "lecturer": "Shaykh AbdulWahab Abubakri Ajia",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            1,
+            3
+          ],
+          "end_time": "18:30",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/SheikhAjiasLectures",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published",
+      "season": "ramadan"
+    },
+    {
+      "id": "8f74326b-9f84-4f6a-aa5c-63647a2cb4fc",
+      "created_at": "2024-03-16T17:02:05.951012+00:00",
+      "type": "halqah",
+      "title": "At-Tafseer",
+      "summary": "These classes only happen during Ramadan.\r\nPhysical Lecture happens at Jaami' Shaykh Haamid Al-hujayli, Zone G, Tobah Street, Gaa Zaka, Ilorin, Kwara State.",
+      "lecturer": "Shaykh AbdulWahab Abubakri Ajia",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            2,
+            4,
+            5
+          ],
+          "end_time": "18:00",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/SheikhAjiasLectures",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published",
+      "season": "ramadan"
+    },
+    {
+      "id": "b634167b-a25f-44ad-ab01-15a37c5b13e4",
+      "created_at": "2024-03-13T06:44:03.380268+00:00",
+      "type": "halqah",
+      "title": "General Class After Subh",
+      "summary": "No Description",
+      "lecturer": "Uztadh Abu Khadijah Al-Atharee(Ede)",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            6
+          ],
+          "end_time": "07:00",
+          "start_time": "06:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/abukhadija_alathari",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "85e6add9-8c93-4da8-82c1-fcb7d522fc0e",
+      "created_at": "2024-03-13T06:41:50.201478+00:00",
+      "type": "halqah",
+      "title": "Ramadan Daily Tafseer Class",
+      "summary": "May Allah preserve him upon goodness. ",
+      "lecturer": "Uztadh Abu Khadijah Al-Atharee(Ede)",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "18:30",
+          "start_time": "17:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/abukhadija_alathari",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published",
+      "season": "ramadan"
+    },
+    {
+      "id": "835661d8-ae42-447b-8763-db281cdccb47",
+      "created_at": "2024-03-12T17:29:57.351209+00:00",
+      "type": "halqah",
+      "title": "Ramadan Tesfseer",
+      "summary": "Al-Minhaaj Da'wah Institute is a Nigerian Islamic institute with a global vision and mission to create a better awareness and understanding of Islaam as a just, righteous and peaceful way of life for all humanity, as well as to remove misconceptions...",
+      "lecturer": "Shaykh Abu Khadijah Shakir bin Yusuf As-Sanadiy",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "19:00",
+          "start_time": "17:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/alminhaajinstitute",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published",
+      "season": "ramadan"
+    },
+    {
+      "id": "b6d7e1e7-b83a-4e13-a995-b9426f33f939",
+      "created_at": "2024-03-12T07:55:33.065864+00:00",
+      "type": "halqah",
+      "title": "Explanation of Suratul Hijr",
+      "summary": "No Description",
+      "lecturer": "As-Shaykh Dr. Lukman Idris Sekoni",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "18:30",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://www.facebook.com/profile.php?id=100068331851180&mibextid=LQQJ4d",
+            "platform": "facebook"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "48f8b6fe-dd7b-489b-b1ce-209032f3b46a",
+      "created_at": "2024-03-12T07:52:24.889197+00:00",
+      "type": "halqah",
+      "title": "Explanation of Suratul Hajj",
+      "summary": "No Description",
+      "lecturer": "Shaykh Dr. Sharafuddeen Gbadebo Raaji",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "18:30",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/+UGqjrIdmnX3bQfve",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "c80550a3-945e-406b-bd45-4619ecd5b1cf",
+      "created_at": "2024-03-12T07:51:07.097555+00:00",
+      "type": "halqah",
+      "title": "Explanation of Suratul Baqarah",
+      "summary": "No Description",
+      "lecturer": "As-Shaykh Prof. Alaro",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "18:30",
+          "start_time": "16:30"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/ProfAlaro",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "b6898f90-583f-4cf2-bbd3-fce059a3b589",
+      "created_at": "2024-03-12T07:46:24.182343+00:00",
+      "type": "halqah",
+      "title": "Explanation of Suratul Nuh",
+      "summary": "The Tafsir class of Surah Nuh by Dr. Faadhil is one that every student of knowledge and anyone engaging in Dawah activities should look forward to benefiting from.\n\nProphet Nuh, as Allah mentions, engaged in Dawah activities for 950 years. During this time, he experienced a lot. \n\nThe Surah is like a packed summary of his experiences. It is so well-packed that each word or phrase has embedded lessons and deductions to benefit from.\n\nAnd Shaykh, may Allah bless him, has been gifted with exceptional capabilities of drawing insightful deductions from the wording of the revelation. He connects the dots remarkably well and provides relatable and easily understood examples. \n\nDrawing on years of experience learning and giving Dawah, he benefits the listener with practical scenarios related to the verses being explained.\n\nCertainly, he employs a different style in carrying out his teaching. Undoubtedly, the approach is indeed exceptional and effective in ensuring the assimilation and comprehension of the message.\n",
+      "lecturer": "Shaykh Dr. Faadhil Abiola Al-Imam",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "16:30",
+          "start_time": "15:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/drfadilalimam?livestream",
+            "platform": "telegram"
+          },
+          {
+            "link": "https://www.youtube.com/live/1s7oyDO82XM?feature=shared",
+            "platform": "youtube"
+          },
+          {
+            "link": "https://facebook.com/centerforahlusunnah/videos/",
+            "platform": "facebook"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published",
+      "season": "ramadan"
+    },
+    {
+      "id": "d4e8ec4d-0c16-406a-8e41-2bfb38897b9a",
+      "created_at": "2024-03-11T22:52:25.400131+00:00",
+      "type": "halqah",
+      "title": "Explanation of Tuhfatul Areeb",
+      "summary": "This is an advanced Class by one of the scholars of Sunnah in Nigeria",
+      "lecturer": "As-Shaykh Dr. Idris Bin Abi Bakr As-Sudaani",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "arabic",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "11:30",
+          "start_time": "10:15"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/darlhadithcharity",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published"
+    },
+    {
+      "id": "52689626-fb81-4055-900f-242bc47b4606",
+      "created_at": "2024-03-11T22:18:37.645014+00:00",
+      "type": "halqah",
+      "title": "Tefseer of the Quran",
+      "summary": "No Description",
+      "lecturer": "Shaykh Habeebullaah Abdurrahman Al-Edewee",
+      "category": "{\"name\":\"General\",\"index\":0}",
+      "subcategory": null,
+      "language": "yoruba",
+      "tags": null,
+      "schedule": {
+        "mode": "online",
+        "type": "recurring",
+        "one_time": null,
+        "recurring": {
+          "days": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "end_time": "18:30",
+          "start_time": "17:00"
+        },
+        "onlineLinks": [
+          {
+            "link": "https://t.me/msalafedeqa",
+            "platform": "telegram"
+          }
+        ],
+        "offlineLocation": {
+          "venue": null,
+          "placeId": null,
+          "locDetails": null
+        }
+      },
+      "cover_image": null,
+      "status": "published",
+      "season": "ramadan"
+    }
+  ]
+}

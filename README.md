@@ -40,36 +40,18 @@ npm run images        # redraws og.png and icons (needs Google Chrome)
 
 In development, links between apps point at the local ports above.
 
-Copy `.env.example` to `.env` at the repo root. `npm run dev` also serves Halqah's
-admin API (`apps/halqah/api`) locally.
+No keys or accounts are needed: every app runs from what's in this repo.
 
-Public (built into Halqah's JavaScript, so anyone can read them):
+## Halqah: session data
 
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
+Halqah's sessions live in [`apps/halqah/src/data/sessions.json`](apps/halqah/src/data/sessions.json).
+To add, change or remove a session, edit that file and commit it. Only entries with
+`"status": "published"` are shown, newest `created_at` first. What is shown:
 
-Server only (used by the admin API; never give these a `VITE_` prefix):
-
-```env
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_or_secret_key
-ADMIN_PASSWORD=at-least-12-characters
-ADMIN_SESSION_SECRET=at-least-32-random-characters   # openssl rand -base64 48
-```
-
-## Halqah: security
-
-- Public pages read sessions with the anon key. Row level security
-  (`apps/halqah/supabase/migrations/`) limits that key to published sessions.
-- The admin page signs in and saves through serverless functions in
-  `apps/halqah/api/admin/`. The password check, a signed HttpOnly session cookie,
-  sign-in rate limiting and input checks run on the server, with the service key kept there.
-- `apps/halqah/vercel.json` sets a Content Security Policy and other security headers.
-- `apps/halqah/supabase/checks/security_check.sql` lists tables without row level
-  security and what the public key may do. Run it after any database change.
-- `npm test` runs the admin API and link-safety tests.
+- Only regular (weekly or daily) sessions. One-time sessions stay in the file but are hidden.
+- Ramadan-only classes appear only during Ramadan. Tafsir classes count as Ramadan-only by
+  default; mark any other class with `"season": "ramadan"`, or give a tafsir class that runs
+  all year `"season": "all-year"`.
 
 ## Halqah: installable app (PWA)
 
@@ -77,8 +59,7 @@ ADMIN_SESSION_SECRET=at-least-32-random-characters   # openssl rand -base64 48
   and iOS launch screens).
 - `apps/halqah/pwa/sw.js` is Halqah's service worker template. `npm run build` fills in
   the file list and a version hash and writes `dist/sw.js`. Pages, scripts and styles are
-  cached per build; session data is always fetched fresh, with the last copy kept only for
-  offline use. The admin page and `/api/` routes are never cached.
+  cached per build, and the session list is part of the bundle, so Halqah works fully offline.
 - After a deploy, open pages show a small "Refresh" prompt.
 - The service worker only runs in production builds, not in `npm run dev`.
 
@@ -97,7 +78,6 @@ Create one Vercel project per app from this repo:
 - **Root Directory:** `apps/<name>` (Vercel installs the workspace from the repo root).
 - Build settings come from each app's `vercel.json`.
 - **Domain:** `zad.com.ng` for `apps/home`, `<name>.zad.com.ng` for the others.
-- Halqah needs the variables from `.env.example` set in its Vercel project.
 
 DNS at your `.com.ng` registrar:
 

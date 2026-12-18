@@ -1,10 +1,9 @@
 <script>
-  import AppSwitcher from '@zad/shared/AppSwitcher.svelte'
+  import BottomNav from './BottomNav.svelte'
   import { onMount } from 'svelte'
   import { safeLink } from '../lib/safe-url.js'
+  import { sessions as allSessions } from '../lib/sessions.js'
 
-  const API_KEY    = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
-  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ''
 
   const GRID_START  = 6    // 6 am
   const GRID_END    = 23   // 11 pm
@@ -25,8 +24,7 @@
   const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   // ── State ──────────────────────────────────────────────────
-  let halqahs        = $state([])
-  let loading        = $state(true)
+  const halqahs      = allSessions
   let currentDate    = $state(new Date())
   let now            = $state(new Date())
   let scrollEl       = $state(null)
@@ -37,22 +35,6 @@
   let isDragging = false, swipeDetected = false
   let dragOffset   = $state(0)
   let isAnimating  = $state(false)
-
-  // ── Data ───────────────────────────────────────────────────
-  async function fetchHalqahs() {
-    try {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/halqahs?status=eq.published&order=created_at.desc`,
-        { headers: { apikey: API_KEY, Authorization: 'Bearer ' + API_KEY } }
-      )
-      if (!res.ok) throw new Error('HTTP ' + res.status)
-      halqahs = await res.json()
-    } catch (e) {
-      console.error('Calendar fetch error:', e)
-    } finally {
-      loading = false
-    }
-  }
 
   // ── Helpers ────────────────────────────────────────────────
   function getCategoryName(cat) {
@@ -309,35 +291,13 @@
 
   // ── Mount ──────────────────────────────────────────────────
   onMount(() => {
-    fetchHalqahs()
     const tick = setInterval(() => { now = new Date() }, 60_000)
     return () => clearInterval(tick)
   })
 </script>
 
 <!-- ── BOTTOM NAV ─────────────────────────────────────────── -->
-<nav class="bottom-nav" aria-label="Main navigation">
-  <a href="/" class="bnav-item">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-    </svg>
-    <span>Discover</span>
-  </a>
-  <a href="/calendar.html" class="bnav-item active" aria-current="page">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <rect x="3" y="4" width="18" height="18" rx="2"/>
-      <path d="M16 2v4M8 2v4M3 10h18"/>
-    </svg>
-    <span>Calendar</span>
-  </a>
-  <a href="/mysessions.html" class="bnav-item">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z"/>
-    </svg>
-    <span>Saved</span>
-  </a>
-</nav>
-<AppSwitcher current="halqah" aboveNav />
+<BottomNav current="calendar" />
 
 <!-- ── DAY HEADER ─────────────────────────────────────────── -->
 <header class="day-header">
@@ -396,21 +356,8 @@
     bind:this={scrollEl}
   >
 
-    <!-- Loading skeleton -->
-    {#if loading}
-      <div class="skel-wrap">
-        {#each {length: 3} as _, i}
-          <div class="skel-event" style="top:{80 + i * 160}px; height:{90 + (i % 2) * 30}px; opacity:{1 - i * 0.2}"></div>
-        {/each}
-        <div class="skel-axis">
-          {#each {length: 6} as _, i}
-            <div class="skel-hour" style="top:{i * 96}px"></div>
-          {/each}
-        </div>
-      </div>
-
     <!-- Empty state -->
-    {:else if sessionsForDay.length === 0}
+    {#if sessionsForDay.length === 0}
       <div class="empty-day">
         <div class="empty-moon">☽</div>
         <p class="empty-title">No sessions today</p>
@@ -577,35 +524,6 @@
   }
 
   /* ── Bottom nav (matches other pages) ── */
-  .bottom-nav {
-    display: flex;
-    position: fixed;
-    bottom: .875rem;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(251, 250, 246, 0.94);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(24, 32, 28, 0.07);
-    border-radius: 999px;
-    padding: .5rem .75rem;
-    gap: .25rem;
-    box-shadow: 0 8px 40px rgba(24, 32, 28, 0.175), inset 0 0 0 1px rgba(24, 32, 28, 0.04);
-    z-index: 100;
-  }
-  .bnav-item {
-    display: flex; flex-direction: column; align-items: center;
-    gap: .18rem; padding: .4rem .875rem; border-radius: 40px;
-    font-family: 'IBM Plex Sans', system-ui, sans-serif;
-    font-size: .62rem; font-weight: 500;
-    color: rgba(24, 32, 28, 0.35);
-    text-decoration: none; border: none; background: none;
-    cursor: pointer; transition: color .2s, background .2s;
-  }
-  .bnav-item svg { width: 19px; height: 19px; transition: transform .2s; }
-  .bnav-item:hover,
-  .bnav-item.active { color: var(--accent); background: var(--accent-wash); }
-  .bnav-item.active svg { transform: scale(1.1); }
 
   /* ── Day header ── */
   .day-header {
@@ -984,27 +902,6 @@
   @media (min-width: 768px) {
     .sheet { border-radius: 24px; }
     .overlay { align-items: center; padding: 1rem; }
-  }
-
-  /* ── Loading skeleton ── */
-  .skel-wrap { position: relative; height: 480px; }
-  .skel-event {
-    position: absolute;
-    left: 56px; right: 8px;
-    border-radius: 8px;
-    background: rgba(24, 32, 28, 0.05);
-    animation: pulse 1.4s ease-in-out infinite;
-  }
-  .skel-axis { position: absolute; left: 0; right: 0; top: 0; }
-  .skel-hour {
-    position: absolute;
-    left: 52px; right: 8px; height: 1px;
-    background: rgba(24, 32, 28, 0.05);
-    animation: pulse 1.4s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: .4; }
-    50%       { opacity: .75; }
   }
 
 </style>

@@ -1,6 +1,6 @@
 <script>
   import AppMark from '@zad/shared/AppMark.svelte'
-  import AppSwitcher from '@zad/shared/AppSwitcher.svelte'
+  import BottomNav from './BottomNav.svelte'
   let { onNavigate = null } = $props()
 </script>
 
@@ -81,28 +81,7 @@
 
   </main>
 
-  <!-- ── BOTTOM NAV ── -->
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <a href="/" class="bnav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-      </svg>
-      <span>Discover</span>
-    </a>
-    <a href="/mysessions.html" class="bnav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z"/>
-      </svg>
-      <span>Saved</span>
-    </a>
-    <a href="/about.html" class="bnav-item active" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
-      </svg>
-      <span>About</span>
-    </a>
-  </nav>
-  <AppSwitcher current="halqah" aboveNav />
+  <BottomNav current="about" />
 
 </div>
 
@@ -273,29 +252,6 @@
   .about-footer p { font-size: .78rem; color: var(--c30); }
   .dua { color: var(--accent); margin-top: .25rem !important; font-weight: 500; opacity: .8; }
 
-  /* ── Bottom nav ── */
-  .bottom-nav {
-    display: flex;
-    position: fixed; bottom: .875rem; left: 50%; transform: translateX(-50%);
-    background: rgba(251, 250, 246, 0.94);
-    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-    border: 1px solid var(--bmd); border-radius: var(--rpill);
-    padding: .5rem .75rem; gap: .25rem;
-    box-shadow: 0 8px 40px rgba(24, 32, 28, 0.175), inset 0 0 0 1px rgba(24, 32, 28, 0.04);
-    z-index: 100;
-  }
-  .bnav-item {
-    display: flex; flex-direction: column; align-items: center; gap: .18rem;
-    padding: .4rem .875rem; border-radius: 40px;
-    font-family: 'IBM Plex Sans', system-ui, sans-serif;
-    font-size: .62rem; font-weight: 500;
-    color: var(--c30); text-decoration: none;
-    transition: color .2s, background .2s;
-  }
-  .bnav-item svg { width: 19px; height: 19px; transition: transform .2s; }
-  .bnav-item:hover,
-  .bnav-item.active { color: var(--accent); background: var(--accent-wash); }
-  .bnav-item.active svg { transform: scale(1.1); }
 
   /* ── Keyframes ── */
   @keyframes fadeUp {

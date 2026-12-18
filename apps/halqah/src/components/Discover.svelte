@@ -1,23 +1,22 @@
 <script>
   import AppMark from '@zad/shared/AppMark.svelte'
-  import AppSwitcher from '@zad/shared/AppSwitcher.svelte'
+  import BottomNav from './BottomNav.svelte'
   import { onMount } from 'svelte'
   import { showNotification } from '../pwa'
+  import { sessions as allSessions } from '../lib/sessions.js'
+  import SearchSelect from './SearchSelect.svelte'
 
   let { onNavigate = null } = $props()
 
-  let halqahs = $state([])
-  let loading = $state(true)
-  let error = $state(null)
+  const halqahs = allSessions
   let searchQuery = $state('')
-  let isSearching = $state(false)
   let selectedCategory = $state('All Categories')
   let selectedDay = $state('All Days')
   let selectedLanguage = $state('All Languages')
   let selectedSpeaker = $state('')
-  let searchResults  = $state(null)   // null = not searching, array = FTS results
-  let searchLoading  = $state(false)
   let selectedSession = $state(null)
+  let view = $state('sessions')          // 'sessions' | 'teachers'
+  let selectedTeacher = $state(null)     // a lecturer name, in the teachers view
   let showAbout = $state(false)
   let filtersOpen = $state(false)
   let notificationsEnabled = $state(false)
@@ -29,34 +28,7 @@
   const languages   = ['All Languages', 'yoruba', 'english', 'arabic', 'hausa', 'french']
   const days        = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-  import { safeLink, ilikeValue } from '../lib/safe-url.js'
-
-  // The anon key is public by design. Row level security in Supabase limits
-  // it to reading published sessions (see supabase/migrations).
-  const API_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
-  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ''
-
-  async function fetchHalqahs() {
-    try {
-      loading = true
-      error = null
-      isSearching = searchQuery.length > 0
-
-      const filters = getFilterParams()
-      const filterParam = filters ? `&${filters}` : ''
-      const url = `${SUPABASE_URL}/rest/v1/halqahs?status=eq.published&order=created_at.desc${filterParam}`
-
-      const response = await fetch(url, {
-        headers: { 'apikey': API_KEY, 'Authorization': 'Bearer ' + API_KEY },
-      })
-      if (!response.ok) { error = 'Could not load sessions (HTTP ' + response.status + ')'; loading = false; return }
-      halqahs = await response.json()
-      loadSavedSessions()
-    } catch (e) {
-      console.error('Fetch error:', e)
-      error = e.message
-    } finally { loading = false }
-  }
+  import { safeLink } from '../lib/safe-url.js'
 
   function loadSavedSessions() {
     try {
@@ -72,6 +44,7 @@
       ? savedSessions.filter(id => id !== halqah.id)
       : [...savedSessions, halqah.id]
     localStorage.setItem('savedSessions', JSON.stringify(savedSessions))
+    window.dispatchEvent(new Event('halqah:saved'))
   }
 
   function isSaved(id) { return savedSessions.includes(id) }
@@ -84,17 +57,16 @@
   function getDayIndex(day) { return dayOptions.indexOf(day) }
 
   let filteredHalqahs = $derived.by(() => {
-    console.log('Filtering:', halqahs.length, 'items')
-    if (isSearching) return halqahs
+    const q = searchQuery.trim().toLowerCase()
     return halqahs.filter(h => {
-      const matchesSearch = !searchQuery ||
-        h.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        h.lecturer?.toLowerCase().includes(searchQuery.toLowerCase())
+      const matchesSearch = !q ||
+        h.title?.toLowerCase().includes(q) ||
+        h.lecturer?.toLowerCase().includes(q)
       const matchesCategory = selectedCategory === 'All Categories' || getCategoryName(h.category) === selectedCategory
       const matchesDay = selectedDay === 'All Days' || (h.schedule?.recurring?.days || []).includes(getDayIndex(selectedDay))
       const matchesLanguage = selectedLanguage === 'All Languages' || h.language?.toLowerCase() === selectedLanguage.toLowerCase()
       const matchesSpeaker = !selectedSpeaker || h.lecturer === selectedSpeaker
-      return matchesCategory && matchesDay && matchesLanguage && matchesSpeaker
+      return matchesSearch && matchesCategory && matchesDay && matchesLanguage && matchesSpeaker
     })
   })
 
@@ -157,16 +129,6 @@
     })
   }
 
-  function getFilterParams() {
-    const parts = []
-    if (searchQuery) {
-      const q = ilikeValue(searchQuery)
-      parts.push(`or=(title.ilike.${q},lecturer.ilike.${q})`)
-    }
-    if (selectedLanguage !== 'All Languages') parts.push(`language=eq.${encodeURIComponent(selectedLanguage)}`)
-    return parts.join('&')
-  }
-
   function catColor(cat) {
     const map = {
       'Quran Studies':       '#2E6A55',
@@ -178,12 +140,100 @@
     return map[cat] || '#2E6A55'
   }
 
-  function getUniqueLecturers() {
-    const seen = new Set()
-    return halqahs
-      .map(h => h.lecturer)
-      .filter(l => l && !seen.has(l) && seen.add(l))
+  // ── Teachers ──
+  const fold = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  const HONORIFICS = new Set(['as-shaykh', 'as-shayk', 'ash-shaykh', 'shaykh', 'sheikh', 'shaikh', 'al', 'al-ustadh',
+    'al-uztadh', 'al-ustadhul', 'ustadh', 'ustaadh', 'uztadh', 'ustadhul', 'fadil', 'ad', 'duktoor', 'dr', 'dr.',
+    'prof', 'prof.', 'imaam', 'imam'])
+
+  // "As-Shaykh Dr. Sharafuddeen …" → "Sharafuddeen …", for sorting and the initial.
+  function plainName(name) {
+    const words = name.split(/\s+/)
+    let i = 0
+    while (i < words.length - 1 && HONORIFICS.has(fold(words[i]))) i++
+    return words.slice(i).join(' ')
   }
+
+  // Two letters for the avatar: first name and family name ("Abu … Al-Mufty" → "AM").
+  function initials(short) {
+    const words = short.split(/\s+/)
+    const last = words.length > 1 ? words.at(-1).replace(/\(.*?\)/g, '').replace(/^(al|as|ad|an|ash|ar|at|az)-/i, '') : ''
+    return (words[0][0] + (last[0] || '')).toUpperCase()
+  }
+
+  function dayList(set) {
+    const sorted = [...set].sort((a, b) => a - b)
+    if (sorted.length === 7) return 'Daily'
+    return sorted.map(d => days[d]).join(', ')
+  }
+
+  let teachers = $derived.by(() => {
+    const map = new Map()
+    for (const h of halqahs) {
+      if (!h.lecturer) continue
+      const t = map.get(h.lecturer) ?? { name: h.lecturer, sessions: [], days: new Set(), langs: new Set() }
+      t.sessions.push(h)
+      for (const d of h.schedule?.recurring?.days || []) t.days.add(d)
+      if (h.language) t.langs.add(h.language.toLowerCase())
+      map.set(h.lecturer, t)
+    }
+    return [...map.values()]
+      .map(t => ({ ...t, short: plainName(t.name) }))
+      .sort((a, b) => fold(a.short).localeCompare(fold(b.short)))
+  })
+
+  let shownTeachers = $derived.by(() => {
+    const q = fold(searchQuery.trim())
+    if (!q) return teachers
+    return teachers.filter(t => fold(t.name).includes(q) || t.sessions.some(s => fold(s.title).includes(q)))
+  })
+
+  let teacher = $derived(teachers.find(t => t.name === selectedTeacher) ?? null)
+
+  // A teacher's classes in week order: first day, then start time.
+  const firstDay = (h) => Math.min(...(h.schedule?.recurring?.days?.length ? h.schedule.recurring.days : [9]))
+  let teacherSessions = $derived(
+    teacher
+      ? [...teacher.sessions].sort((a, b) =>
+          firstDay(a) - firstDay(b) ||
+          String(a.schedule?.recurring?.start_time).localeCompare(String(b.schedule?.recurring?.start_time)))
+      : []
+  )
+
+  // The view and teacher live in the address, so the phone's back button
+  // and shared links work: /?view=teachers, /?teacher=Name
+  function readUrl() {
+    const q = new URLSearchParams(location.search)
+    selectedTeacher = q.get('teacher')
+    view = selectedTeacher || q.get('view') === 'teachers' ? 'teachers' : 'sessions'
+  }
+
+  function setView(v) {
+    if (v === view && !selectedTeacher) return
+    view = v
+    selectedTeacher = null
+    history.replaceState(null, '', v === 'teachers' ? '?view=teachers' : location.pathname)
+  }
+
+  function openTeacher(name) {
+    selectedSession = null
+    view = 'teachers'
+    selectedTeacher = name
+    history.pushState({ teacher: name }, '', '?teacher=' + encodeURIComponent(name))
+    window.scrollTo({ top: 0 })
+  }
+
+  function closeTeacher() {
+    if (history.state?.teacher) history.back()
+    else { selectedTeacher = null; history.replaceState(null, '', '?view=teachers') }
+  }
+
+  // ── Filter options ──
+  const opt = (v, l = v) => ({ value: v, label: l })
+  let speakerOptions = $derived([
+    opt('', 'All'),
+    ...teachers.map(t => ({ value: t.name, label: t.name, hint: String(t.sessions.length) })),
+  ])
 
   function clearFilters() {
     selectedCategory = 'All Categories'
@@ -200,12 +250,9 @@
   )
 
   onMount(() => {
-    fetchHalqahs()
-
-    function onVisible() {
-      if (document.visibilityState === 'visible') fetchHalqahs()
-    }
-    document.addEventListener('visibilitychange', onVisible)
+    loadSavedSessions()
+    readUrl()
+    window.addEventListener('popstate', readUrl)
 
     try {
       const saved = localStorage.getItem('sessionReminders')
@@ -220,7 +267,7 @@
     const interval = setInterval(checkReminders, 60000)
     return () => {
       clearInterval(interval)
-      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('popstate', readUrl)
     }
   })
 </script>
@@ -261,16 +308,27 @@
   <!-- ── HERO ── -->
   <header class="hero">
     <p class="hero-eyebrow">السلام عليكم</p>
-    <h1 class="hero-title"><em>Discover</em> Sessions</h1>
+    <h1 class="hero-title">Discover sessions</h1>
     <p class="hero-sub">Islamic knowledge circles, found for you</p>
   </header>
 
+  <div class="view-tabs" role="tablist" aria-label="Browse by">
+    <button role="tab" aria-selected={view === 'sessions'} onclick={() => setView('sessions')}>
+      Sessions <span class="tab-count">{halqahs.length}</span>
+    </button>
+    <button role="tab" aria-selected={view === 'teachers'} onclick={() => setView('teachers')}>
+      Teachers <span class="tab-count">{teachers.length}</span>
+    </button>
+  </div>
+
+  {#if !(view === 'teachers' && teacher)}
   <div class="search-row">
     <div class="search-bar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <input type="text" placeholder="Search..." bind:value={searchQuery} oninput={() => fetchHalqahs()} />
+      <input type="text" placeholder={view === 'teachers' ? 'Search teachers…' : 'Search sessions or teachers…'} bind:value={searchQuery} />
       {#if searchQuery}<button class="clear" onclick={() => searchQuery = ''}>×</button>{/if}
     </div>
+    {#if view === 'sessions'}
     <button
       class="filter-toggle"
       class:open={filtersOpen}
@@ -285,28 +343,19 @@
         <span class="filter-dot"></span>
       {/if}
     </button>
+    {/if}
   </div>
+  {/if}
 
-  {#if filtersOpen}
+  {#if filtersOpen && view === 'sessions'}
     <div class="filters">
-      <select bind:value={selectedCategory}>
-        {#each categories as cat}<option value={cat}>{cat}</option>{/each}
-      </select>
-      <select bind:value={selectedDay}>
-        {#each dayOptions as day}<option value={day}>{day}</option>{/each}
-      </select>
-      <select bind:value={selectedLanguage}>
-        {#each languages as lang}<option value={lang}>{lang}</option>{/each}
-      </select>
-      <select bind:value={selectedSpeaker}>
-        <option value="">All Speakers</option>
-        {#each getUniqueLecturers() as lecturer}
-          <option value={lecturer}>{lecturer.length > 20 ? lecturer.slice(0, 20) + '...' : lecturer}</option>
-        {/each}
-      </select>
+      <SearchSelect label="Category" bind:value={selectedCategory} options={categories.map(c => opt(c, c === 'All Categories' ? 'All' : c))} />
+      <SearchSelect label="Day" bind:value={selectedDay} options={dayOptions.map(d => opt(d, d === 'All Days' ? 'Any' : d))} />
+      <SearchSelect label="Language" bind:value={selectedLanguage} options={languages.map(l => opt(l, l === 'All Languages' ? 'All' : l[0].toUpperCase() + l.slice(1)))} />
+      <SearchSelect label="Speaker" bind:value={selectedSpeaker} options={speakerOptions} searchable placeholder="Search speakers…" />
       {#if hasActiveFilters}<button class="clear-btn" onclick={clearFilters}>Clear</button>{/if}
     </div>
-    {#if !loading && halqahs.length > 0}
+    {#if halqahs.length > 0}
       <div class="results-count">
         {hasActiveFilters ? `Showing ${filteredHalqahs.length} of ${halqahs.length}` : `${halqahs.length} sessions available`}
       </div>
@@ -315,40 +364,67 @@
 
   <!-- ── CONTENT ── -->
   <main class="content">
-    {#if (hasActiveFilters || searchQuery) && !loading}
+    {#if view === 'teachers' && teacher}
+      <section class="teacher-page" aria-labelledby="teacher-name">
+        <button class="back-link" onclick={closeTeacher}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          All teachers
+        </button>
+        <div class="teacher-head">
+          <span class="t-avatar lg" aria-hidden="true">{initials(teacher.short)}</span>
+          <div class="t-body">
+            <h2 id="teacher-name" class="teacher-name">{teacher.name}</h2>
+            <p class="t-meta">
+              {teacher.sessions.length} {teacher.sessions.length === 1 ? 'class' : 'classes'}
+              · <span class="cap">{[...teacher.langs].join(', ')}</span>
+              · {dayList(teacher.days)}
+            </p>
+          </div>
+        </div>
+        <div class="cards">
+          {#each teacherSessions as halqah, i (halqah.id)}
+            {@render sessionCard(halqah, i, false)}
+          {/each}
+        </div>
+      </section>
+
+    {:else if view === 'teachers'}
       <p class="results-meta">
-        {#if searchLoading}
-          Searching…
-        {:else if searchResults !== null}
-          {filteredHalqahs.length} result{filteredHalqahs.length !== 1 ? 's' : ''}
-          {#if hasActiveFilters}&nbsp;· filtered{/if}
-        {:else}
-          {filteredHalqahs.length} of {halqahs.length} sessions
-        {/if}
+        {shownTeachers.length} {shownTeachers.length === 1 ? 'teacher' : 'teachers'}{searchQuery ? ` matching “${searchQuery}”` : ''}
       </p>
+      {#if shownTeachers.length === 0}
+        <div class="empty-state">
+          <p class="empty-label">No teacher matches “{searchQuery}”</p>
+          <button class="cta-btn" onclick={() => (searchQuery = '')}>Show all teachers</button>
+        </div>
+      {:else}
+        <ul class="teacher-list">
+          {#each shownTeachers as t, i (t.name)}
+            <li style="--delay:{Math.min(i, 12) * 30}ms">
+              <button class="teacher-row" onclick={() => openTeacher(t.name)}>
+                <span class="t-avatar" aria-hidden="true">{initials(t.short)}</span>
+                <span class="t-body">
+                  <span class="t-name">{t.name}</span>
+                  <span class="t-meta">
+                    {t.sessions.length} {t.sessions.length === 1 ? 'class' : 'classes'}
+                    · <span class="cap">{[...t.langs].join(', ')}</span>
+                    · {dayList(t.days)}
+                  </span>
+                </span>
+                <svg class="t-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+
+    {:else}
+    {#if hasActiveFilters || searchQuery}
+
+      <p class="results-meta">{filteredHalqahs.length} of {halqahs.length} sessions</p>
     {/if}
 
-    {#if loading && halqahs.length === 0}
-      <!-- Skeleton cards -->
-      <div class="cards">
-        {#each {length: 6} as _, i}
-          <div class="card skeleton" style="--delay:{i * 80}ms">
-            <div class="skel skel-tag"></div>
-            <div class="skel skel-title"></div>
-            <div class="skel skel-sub"></div>
-            <div class="skel skel-meta"></div>
-          </div>
-        {/each}
-      </div>
-
-    {:else if error}
-      <div class="empty-state">
-        <p class="empty-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></p>
-        <p class="empty-label">{error}</p>
-        <button class="cta-btn" onclick={() => fetchHalqahs()}>Try again</button>
-      </div>
-
-    {:else if filteredHalqahs.length === 0}
+    {#if filteredHalqahs.length === 0}
       <div class="empty-state">
         <p class="empty-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19a8 8 0 100-16 8 8 0 000 16z"/><path d="M21 21l-4.35-4.35"/></svg></p>
         <p class="empty-label">No sessions match your filters</p>
@@ -359,7 +435,16 @@
 
     {:else}
       <div class="cards">
-        {#each filteredHalqahs as halqah, i}
+        {#each filteredHalqahs as halqah, i (halqah.id)}
+          {@render sessionCard(halqah, i, true)}
+        {/each}
+      </div>
+
+    {/if}
+    {/if}
+  </main>
+
+  {#snippet sessionCard(halqah, i, showLecturer)}
           {@const cat = getCategoryName(halqah.category)}
           {@const color = catColor(cat)}
           <div
@@ -384,7 +469,7 @@
               </button>
             </div>
             <h3 class="card-title">{halqah.title}</h3>
-            {#if halqah.lecturer}
+            {#if showLecturer && halqah.lecturer}
               <p class="card-lecturer">{halqah.lecturer}</p>
             {/if}
             <div class="card-meta">
@@ -409,43 +494,9 @@
               {/if}
             </div>
           </div>
-        {/each}
-      </div>
+  {/snippet}
 
-    {/if}
-  </main>
-
-  <!-- ── BOTTOM NAV ── -->
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <a href="/" class="bnav-item active" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-      </svg>
-      <span>Discover</span>
-    </a>
-    <a href="/calendar.html" class="bnav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-      </svg>
-      <span>Calendar</span>
-    </a>
-    <a href="/mysessions.html" class="bnav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z"/>
-      </svg>
-      <span>Saved</span>
-      {#if savedSessions.length > 0}
-        <span class="bnav-pip"></span>
-      {/if}
-    </a>
-    <button class="bnav-item" onclick={() => showAbout = true}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
-      </svg>
-      <span>About</span>
-    </button>
-  </nav>
-  <AppSwitcher current="halqah" aboveNav />
+  <BottomNav current="discover" />
 
   <!-- ── SESSION MODAL ── -->
   {#if selectedSession}
@@ -465,7 +516,12 @@
           <span class="cat-tag" style="--cat:{color}">{cat}</span>
           <h2 class="sheet-title">{selectedSession.title}</h2>
           {#if selectedSession.lecturer}
-            <p class="sheet-lecturer">{selectedSession.lecturer}</p>
+            <button class="sheet-lecturer" onclick={() => openTeacher(selectedSession.lecturer)}>
+              {selectedSession.lecturer}
+              <span class="sheet-lecturer-more">All their classes
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </span>
+            </button>
           {/if}
         </div>
 
@@ -699,36 +755,23 @@
   }
 
   /* ── Hero ── */
-  .hero {
-    padding: 2rem 1.25rem 1.25rem;
-    position: relative;
-  }
-  .hero::after {
-    content: '';
-    display: block;
-    width: 40px; height: 2px;
-    background: linear-gradient(90deg, var(--accent), transparent);
-    border-radius: 2px;
-    margin-top: 1rem;
-  }
-
+  .hero { padding: 1.1rem 1.25rem .9rem; }
   .hero-eyebrow {
-    font-size: .8rem;
+    font-family: var(--font-ar);
+    font-size: .78rem;
     color: var(--accent);
-    opacity: .75;
-    margin-bottom: .35rem;
-    letter-spacing: .04em;
+    margin-bottom: .2rem;
   }
   .hero-title {
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: clamp(2rem, 8vw, 2.75rem);
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -.03em;
-    margin-bottom: .4rem;
+    font-family: var(--font-sans);
+    font-size: clamp(1.4rem, 5vw, 1.65rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    margin-bottom: .15rem;
   }
-  .hero-title em { font-style: italic; color: var(--accent); }
-  .hero-sub { font-size: .88rem; color: var(--c60); line-height: 1.5; }
+  .hero-sub { font-size: .82rem; color: var(--ink-3); line-height: 1.45; }
 
   /* ── Search ── */
   .search-wrap, .search-row {
@@ -787,27 +830,18 @@
   .search-clear:hover { color: var(--ink); }
   .search-clear svg { width: 14px; height: 14px; }
 
-  /* ── Filter panel (select-based) ── */
+  /* ── Filter panel ── */
   .filters {
     padding: 0 1.25rem .875rem;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .5rem;
   }
-  .filters select {
-    flex: 1;
-    min-width: 140px;
-    background: var(--c06);
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
-    color: var(--ink);
-    font-family: 'IBM Plex Sans', system-ui, sans-serif;
-    font-size: .8rem;
-    padding: .5rem .75rem;
-    outline: none;
-    cursor: pointer;
+  .filters .clear-btn { grid-column: 1 / -1; }
+  @media (min-width: 640px) {
+    .filters { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+    .filters .clear-btn { grid-column: auto; }
   }
-  .filters select:focus { border-color: var(--accent); }
 
   .clear-btn {
     padding: .5rem 1rem;
@@ -903,6 +937,78 @@
     padding: .15rem 0; opacity: .8; transition: opacity .15s;
   }
   .clear-all:hover { opacity: 1; }
+
+  /* ── Sessions / Teachers tabs ── */
+  .view-tabs {
+    margin: 0 1.25rem .75rem;
+    display: grid; grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    background: var(--paper-sunken);
+    border-radius: 12px;
+  }
+  .view-tabs button {
+    display: flex; align-items: center; justify-content: center; gap: .4rem;
+    height: 36px;
+    border: none; border-radius: 9px;
+    background: none;
+    font: inherit; font-size: .84rem; font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background .2s, color .2s, box-shadow .2s;
+  }
+  .view-tabs button[aria-selected='true'] { background: var(--paper-raised); color: var(--ink); box-shadow: var(--shadow-1); }
+  .tab-count { font-family: var(--font-mono); font-size: .68rem; color: var(--ink-3); }
+  .view-tabs button[aria-selected='true'] .tab-count { color: var(--accent); }
+
+  /* ── Teachers ── */
+  .teacher-list {
+    list-style: none; margin: 0; padding: 0;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+  .teacher-list li { animation: fadeUp .4s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--delay, 0ms); }
+  .teacher-list li + li { border-top: 1px solid var(--line); }
+  .teacher-row {
+    width: 100%;
+    display: flex; align-items: center; gap: .8rem;
+    padding: .8rem .9rem;
+    background: none; border: none;
+    font: inherit; color: var(--ink); text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .15s;
+  }
+  .teacher-row:hover, .teacher-row:focus-visible { background: var(--accent-wash); outline: none; }
+  .t-avatar {
+    flex-shrink: 0;
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    font-weight: 600; font-size: .8rem; letter-spacing: .02em;
+  }
+  .t-avatar.lg { width: 52px; height: 52px; font-size: 1.05rem; }
+  .t-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+  .t-name { font-size: .92rem; font-weight: 500; line-height: 1.3; }
+  .t-meta { font-size: .74rem; color: var(--ink-3); line-height: 1.4; margin: 0; }
+  .cap { text-transform: capitalize; }
+  .t-chev { width: 16px; height: 16px; color: var(--ink-3); flex-shrink: 0; }
+
+  .teacher-page { animation: fadeUp .35s cubic-bezier(.22,1,.36,1) both; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: .2rem;
+    margin: 0 0 .9rem -.3rem; padding: .35rem .5rem .35rem .3rem;
+    background: none; border: none; border-radius: 8px;
+    font: inherit; font-size: .82rem; font-weight: 500; color: var(--accent);
+    cursor: pointer;
+  }
+  .back-link:hover { background: var(--accent-wash); }
+  .back-link svg { width: 16px; height: 16px; }
+  .teacher-head { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.1rem; }
+  .teacher-name { font-size: 1.2rem; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; margin: 0; }
 
   /* ── Results meta ── */
   .results-meta {
@@ -1011,20 +1117,7 @@
   }
 
   /* ── Skeleton ── */
-  .card.skeleton { border-left-color: var(--line); pointer-events: none; }
-  .card.skeleton::after { display: none; }
 
-  .skel {
-    border-radius: 6px;
-    background: linear-gradient(90deg, rgba(24, 32, 28, 0.05) 25%, rgba(24, 32, 28, 0.09) 50%, rgba(24, 32, 28, 0.05) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.6s ease-in-out infinite;
-    animation-delay: var(--delay, 0ms);
-  }
-  .skel-tag   { width: 56px; height: 17px; border-radius: var(--rpill); }
-  .skel-title { height: 19px; margin-top: .35rem; }
-  .skel-sub   { height: 13px; width: 50%; margin-top: .3rem; }
-  .skel-meta  { height: 11px; width: 70%; margin-top: .35rem; }
 
   /* ── Empty state ── */
   .empty-state { text-align: center; padding: 4rem 1rem; }
@@ -1073,51 +1166,8 @@
   .dot-loader i:nth-child(2) { animation-delay: .2s; }
   .dot-loader i:nth-child(3) { animation-delay: .4s; }
 
-  /* ── Bottom nav ── */
-  .bottom-nav {
-    display: flex;
-    position: fixed;
-    bottom: .875rem;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(251, 250, 246, 0.94);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-    border: 1px solid var(--bmd);
-    border-radius: var(--rpill);
-    padding: .5rem .75rem;
-    gap: .25rem;
-    box-shadow: 0 8px 40px rgba(24, 32, 28, 0.175), inset 0 0 0 1px rgba(24, 32, 28, 0.04);
-    z-index: 100;
-  }
 
-  .bnav-item {
-    display: flex; flex-direction: column; align-items: center;
-    gap: .18rem;
-    padding: .4rem .875rem;
-    border-radius: 40px;
-    font-family: 'IBM Plex Sans', system-ui, sans-serif;
-    font-size: .62rem;
-    font-weight: 500;
-    color: var(--c30);
-    text-decoration: none;
-    border: none; background: none;
-    cursor: pointer;
-    transition: color .2s, background .2s;
-    position: relative;
-  }
-  .bnav-item svg { width: 19px; height: 19px; transition: transform .2s; }
-  .bnav-item:hover,
-  .bnav-item.active { color: var(--accent); background: var(--accent-wash); }
-  .bnav-item.active svg { transform: scale(1.1); }
 
-  .bnav-pip {
-    position: absolute;
-    top: 4px; right: 4px;
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
 
   /* ── Overlay / Bottom sheet ── */
   .overlay {
@@ -1185,7 +1235,19 @@
     letter-spacing: -.02em;
     margin: .5rem 0 .3rem;
   }
-  .sheet-lecturer { font-size: .9rem; color: var(--accent); }
+  .sheet-lecturer {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem;
+    background: none; border: none; padding: 0; margin: 0;
+    font: inherit; font-size: .9rem; color: var(--accent);
+    text-align: left; cursor: pointer;
+  }
+  .sheet-lecturer-more {
+    display: inline-flex; align-items: center; gap: .1rem;
+    font-size: .72rem; font-weight: 500; color: var(--ink-3);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .sheet-lecturer-more svg { width: 11px; height: 11px; }
+  .sheet-lecturer:hover .sheet-lecturer-more { color: var(--accent); border-color: currentColor; }
 
   /* ── Sheet body ── */
   .sheet-body { padding: 1.25rem; }
@@ -1348,10 +1410,6 @@
   @keyframes slideUp {
     from { transform: translateY(100%); }
     to   { transform: translateY(0); }
-  }
-  @keyframes shimmer {
-    0%   { background-position: -200% center; }
-    100% { background-position:  200% center; }
   }
   @keyframes dotPulse {
     0%, 80%, 100% { opacity: .3; transform: scale(.8); }

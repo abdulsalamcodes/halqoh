@@ -18,7 +18,6 @@ export default zadConfig({
     calendar: 'calendar.html',
     mysessions: 'mysessions.html',
     about: 'about.html',
-    admin: 'admin.html',
   },
   plugins: [
     halqahAppHead(),
@@ -34,7 +33,7 @@ export default zadConfig({
         ],
       },
       pages: ['/', '/calendar.html', '/about.html'],
-      disallow: ['/admin.html', '/mysessions.html'],
+      disallow: ['/mysessions.html'],
       prerender,
       llms: `## Pages
 - [Discover](https://halqah.zad.com.ng/): browse the directory of Islamic lectures and halaqat. Listings load dynamically and change over time.

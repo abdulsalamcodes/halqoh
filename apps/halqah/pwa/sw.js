@@ -5,14 +5,12 @@
  *
  * Strategy
  * - App shell (HTML pages, JS, CSS, icons) is precached per build and served
- *   cache-first, so pages open instantly and Adhkaar works fully offline.
+ *   cache-first. The session list is part of the JS bundle, so the whole app
+ *   works offline.
  * - Each build has its own cache. A new build installs in the background and
  *   takes over straight away; open pages get a small "Refresh" prompt and the
  *   next page you open is the new version, so nobody stays on an old build.
- * - Live session data (Supabase) is always fetched from the network. The last
- *   good response is kept only as an offline fallback.
  * - Google Fonts are cached so the Arabic text keeps its typeface offline.
- * - The admin page and the server routes under /api/ are never cached.
  */
 
 const VERSION = '__HALQOH_VERSION__'
@@ -23,12 +21,11 @@ const PREFIX = 'halqoh-'
 const SHELL_CACHE = `${PREFIX}shell-${VERSION}`
 const RUNTIME_CACHE = `${PREFIX}runtime-v1`
 const FONT_CACHE = `${PREFIX}fonts-v1`
-const DATA_CACHE = `${PREFIX}data-v1`
-const KEEP = new Set([SHELL_CACHE, RUNTIME_CACHE, FONT_CACHE, DATA_CACHE])
+// Anything else with the prefix (old builds, the old data cache) is deleted on activate.
+const KEEP = new Set([SHELL_CACHE, RUNTIME_CACHE, FONT_CACHE])
 
 const MAX_RUNTIME_ENTRIES = 60
 const MAX_FONT_ENTRIES = 40
-const MAX_DATA_ENTRIES = 25
 const FONT_SUBSETS = /\/\*\s*(latin|arabic)\s*\*\//
 
 // ── Install: precache this build's app shell ───────────────────────────────
@@ -71,10 +68,6 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin === self.location.origin) {
     if (url.pathname === '/sw.js') return
-    // Server routes (the admin API) and the admin page always go to the network.
-    if (url.pathname.startsWith('/api/')) return
-    if (isAdmin(url) || isAdmin(safeUrl(request.referrer))) return
-
     if (request.mode === 'navigate') {
       event.respondWith(handleNavigation(event, url))
       return
@@ -88,24 +81,11 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Supabase REST reads: network first, last good copy when offline.
-  if (url.hostname.endsWith('.supabase.co') && url.pathname.startsWith('/rest/v1/')) {
-    event.respondWith(handleData(event, request))
-  }
   // Everything else (audio, other sites) goes straight to the network.
 })
 
-function safeUrl(value) {
-  try { return value ? new URL(value) : null } catch (_) { return null }
-}
-
-function isAdmin(url) {
-  return !!url && url.origin === self.location.origin &&
-    (url.pathname === '/admin.html' || url.pathname === '/admin')
-}
-
 // Map a navigation URL to the precached page for it: "/" → "/index.html",
-// "/adhkaar" → "/adhkaar.html". Query strings are ignored.
+// "/calendar" → "/calendar.html". Query strings are ignored.
 function pageKey(url) {
   let path = url.pathname
   if (path === '/' || path === '') return '/index.html'
@@ -159,20 +139,6 @@ async function handleFont(event, request) {
   return cached
 }
 
-async function handleData(event, request) {
-  const cache = await caches.open(DATA_CACHE)
-  try {
-    const response = await fetch(request)
-    if (response.ok) {
-      event.waitUntil(cache.put(request, response.clone()).then(() => trim(DATA_CACHE, MAX_DATA_ENTRIES)))
-    }
-    return response
-  } catch (error) {
-    const cached = await cache.match(request, { ignoreVary: true })
-    if (cached) return cached
-    throw error
-  }
-}
 
 // Fetch the Google Fonts stylesheets the pages use, and the latin and arabic
 // font files they point to, so text looks right on the first offline launch.

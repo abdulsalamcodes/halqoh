@@ -1,6 +1,7 @@
 <script>
+  import { sessions as allSessions } from '../lib/sessions.js'
   import AppMark from '@zad/shared/AppMark.svelte'
-  import AppSwitcher from '@zad/shared/AppSwitcher.svelte'
+  import BottomNav from './BottomNav.svelte'
   import { onMount } from 'svelte'
   import { safeLink } from '../lib/safe-url.js'
 
@@ -8,11 +9,7 @@
 
   let savedIds  = $state([])
   let sessions  = $state([])
-  let loading   = $state(true)
-  let error     = $state(null)
 
-  const API_KEY    = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
-  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ''
 
   const days       = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const dayOptions = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -24,26 +21,19 @@
   }
   function catColor(cat) { return CAT_COLOR[cat] || CAT_COLOR['General'] }
 
-  async function fetchSavedSessions() {
+  function loadSavedSessions() {
     try {
-      loading = true
       const saved = localStorage.getItem('savedSessions')
       savedIds = saved ? JSON.parse(saved) : []
-      if (savedIds.length === 0) { sessions = []; loading = false; return }
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/halqahs?status=eq.published`, {
-        headers: { 'apikey': API_KEY, 'Authorization': 'Bearer ' + API_KEY },
-      })
-      if (!response.ok) throw new Error('HTTP ' + response.status)
-      const all = await response.json()
-      sessions = all.filter(s => savedIds.includes(s.id))
-    } catch (e) { error = e.message }
-    finally { loading = false }
+    } catch { savedIds = [] }
+    sessions = allSessions.filter(s => savedIds.includes(s.id))
   }
 
   function removeSession(id) {
     savedIds  = savedIds.filter(sid => sid !== id)
     sessions  = sessions.filter(s => s.id !== id)
     localStorage.setItem('savedSessions', JSON.stringify(savedIds))
+    window.dispatchEvent(new Event('halqah:saved'))
   }
 
   function getCategoryName(cat) {
@@ -66,7 +56,7 @@
     return map[platform?.toLowerCase()] || platform
   }
 
-  onMount(() => { fetchSavedSessions() })
+  onMount(loadSavedSessions)
 </script>
 
 <div class="app">
@@ -101,32 +91,13 @@
 
   <!-- ── HERO ── -->
   <header class="hero">
-    <h1 class="hero-title">My <em>Sessions</em></h1>
+    <h1 class="hero-title">My sessions</h1>
     <p class="hero-sub">Your saved knowledge circles</p>
   </header>
 
   <!-- ── CONTENT ── -->
   <main class="content">
-    {#if loading}
-      <div class="cards">
-        {#each {length: 4} as _, i}
-          <div class="card skeleton" style="--delay:{i * 80}ms">
-            <div class="skel skel-tag"></div>
-            <div class="skel skel-title"></div>
-            <div class="skel skel-sub"></div>
-            <div class="skel skel-meta"></div>
-          </div>
-        {/each}
-      </div>
-
-    {:else if error}
-      <div class="empty-state">
-        <p class="empty-icon">⚠</p>
-        <p class="empty-label">{error}</p>
-        <button class="cta-btn" onclick={fetchSavedSessions}>Try again</button>
-      </div>
-
-    {:else if sessions.length === 0}
+    {#if sessions.length === 0}
       <div class="empty-state">
         <div class="empty-ornament" aria-hidden="true">
           <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -204,37 +175,7 @@
     {/if}
   </main>
 
-  <!-- ── BOTTOM NAV ── -->
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <a href="/" class="bnav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-      </svg>
-      <span>Discover</span>
-    </a>
-    <a href="/calendar.html" class="bnav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-      </svg>
-      <span>Calendar</span>
-    </a>
-    <a href="/mysessions.html" class="bnav-item active" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2v16z"/>
-      </svg>
-      <span>Saved</span>
-      {#if sessions.length > 0}
-        <span class="bnav-pip"></span>
-      {/if}
-    </a>
-    <a href="/about.html" class="bnav-item">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
-      </svg>
-      <span>About</span>
-    </a>
-  </nav>
-  <AppSwitcher current="halqah" aboveNav />
+  <BottomNav current="saved" />
 
 </div>
 
@@ -310,22 +251,23 @@
   }
 
   /* ── Hero ── */
-  .hero { padding: 2rem 1.25rem 1.25rem; position: relative; }
-  .hero::after {
-    content: '';
-    display: block;
-    width: 40px; height: 2px;
-    background: linear-gradient(90deg, var(--accent), transparent);
-    border-radius: 2px; margin-top: 1rem;
+  .hero { padding: 1.1rem 1.25rem .9rem; }
+  .hero-eyebrow {
+    font-family: var(--font-ar);
+    font-size: .78rem;
+    color: var(--accent);
+    margin-bottom: .2rem;
   }
   .hero-title {
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: clamp(2rem, 8vw, 2.75rem);
-    font-weight: 500;
-    line-height: 1.1; letter-spacing: -.03em; margin-bottom: .4rem;
+    font-family: var(--font-sans);
+    font-size: clamp(1.4rem, 5vw, 1.65rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    margin-bottom: .15rem;
   }
-  .hero-title em { font-style: italic; color: var(--accent); }
-  .hero-sub { font-size: .88rem; color: var(--c60); }
+  .hero-sub { font-size: .82rem; color: var(--ink-3); line-height: 1.45; }
 
   /* ── Content ── */
   .content { padding: 0 1.25rem; position: relative; z-index: 1; }
@@ -416,21 +358,6 @@
   }
   .link-pill:hover { background: rgba(46, 106, 85, 0.2); }
 
-  /* ── Skeleton ── */
-  .card.skeleton { border-left-color: var(--line); }
-  .card.skeleton::after { display: none; }
-  .skel {
-    border-radius: 6px;
-    background: linear-gradient(90deg, rgba(24, 32, 28, 0.05) 25%, rgba(24, 32, 28, 0.09) 50%, rgba(24, 32, 28, 0.05) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.6s ease-in-out infinite;
-    animation-delay: var(--delay, 0ms);
-  }
-  .skel-tag   { width: 56px; height: 17px; border-radius: var(--rpill); }
-  .skel-title { height: 19px; margin-top: .35rem; }
-  .skel-sub   { height: 13px; width: 50%; margin-top: .3rem; }
-  .skel-meta  { height: 11px; width: 70%; margin-top: .35rem; }
-
   /* ── Empty state ── */
   .empty-state { text-align: center; padding: 4rem 1.5rem; }
   .empty-ornament {
@@ -459,45 +386,11 @@
   }
   .cta-btn:hover { background: var(--accent); }
 
-  /* ── Bottom nav ── */
-  .bottom-nav {
-    display: flex;
-    position: fixed; bottom: .875rem; left: 50%; transform: translateX(-50%);
-    background: rgba(251, 250, 246, 0.94);
-    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-    border: 1px solid var(--bmd); border-radius: var(--rpill);
-    padding: .5rem .75rem; gap: .25rem;
-    box-shadow: 0 8px 40px rgba(24, 32, 28, 0.175), inset 0 0 0 1px rgba(24, 32, 28, 0.04);
-    z-index: 100;
-  }
-  .bnav-item {
-    display: flex; flex-direction: column; align-items: center; gap: .18rem;
-    padding: .4rem .875rem; border-radius: 40px;
-    font-family: 'IBM Plex Sans', system-ui, sans-serif;
-    font-size: .62rem; font-weight: 500;
-    color: var(--c30); text-decoration: none;
-    border: none; background: none; cursor: pointer;
-    transition: color .2s, background .2s;
-    position: relative;
-  }
-  .bnav-item svg { width: 19px; height: 19px; transition: transform .2s; }
-  .bnav-item:hover,
-  .bnav-item.active { color: var(--accent); background: var(--accent-wash); }
-  .bnav-item.active svg { transform: scale(1.1); }
-  .bnav-pip {
-    position: absolute; top: 4px; right: 4px;
-    width: 6px; height: 6px;
-    border-radius: 50%; background: var(--accent);
-  }
 
   /* ── Keyframes ── */
   @keyframes fadeUp {
     from { opacity: 0; transform: translateY(18px); }
     to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes shimmer {
-    0%   { background-position: -200% center; }
-    100% { background-position:  200% center; }
   }
 
 </style>

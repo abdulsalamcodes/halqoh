@@ -1,6 +1,6 @@
 // App-like behaviour for Halqah: service worker registration, a quiet
 // "new version" prompt, an unobtrusive install hint and iOS fixes.
-// Imported once by every page entry except admin.
+// Imported once by every page entry.
 
 const ua = navigator.userAgent
 const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)

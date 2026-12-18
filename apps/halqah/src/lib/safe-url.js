@@ -13,10 +13,3 @@ export function safeLink(value) {
     return null
   }
 }
-
-// PostgREST filter value for an ilike search, quoted so commas, brackets and
-// other reserved characters in what someone types can't change the filter.
-export function ilikeValue(text) {
-  const escaped = String(text).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
-  return encodeURIComponent(`"*${escaped}*"`)
-}

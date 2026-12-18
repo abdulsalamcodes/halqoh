@@ -10,7 +10,7 @@ import { join, relative, resolve, sep } from 'node:path'
 const PUBLIC_PRECACHE = ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png']
 
 // Entry pages the service worker never caches (always loaded fresh).
-const NO_CACHE_ENTRIES = ['admin']
+const NO_CACHE_ENTRIES = []
 
 // Site files crawlers read; no use offline.
 const SKIP_FILES = /^(robots\.txt|sitemap\.xml|llms\.txt|og\.png)$/
@@ -34,7 +34,7 @@ export const IOS_LAUNCH_SCREENS = [
   [1242, 2208, 414, 736, 3], [750, 1334, 375, 667, 2], [640, 1136, 320, 568, 2],
 ]
 
-/** iOS home-screen tags and launch screens on every page except admin. */
+/** iOS home-screen tags and launch screens on every page. */
 export function halqahAppHead() {
   const link = (attrs) => ({ tag: 'link', attrs, injectTo: 'head' })
   const meta = (name, content) => ({ tag: 'meta', attrs: { name, content }, injectTo: 'head' })
