@@ -38,4 +38,4 @@ document.querySelectorAll('.row').forEach(a =>
   a.addEventListener('click', () => { try { localStorage.setItem(KEY, a.dataset.app) } catch {} })
 )
 
-enableOffline()
+enableOffline('Maqsid')

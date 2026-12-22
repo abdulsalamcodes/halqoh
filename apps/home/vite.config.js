@@ -38,6 +38,7 @@ function appCards() {
 }
 
 export default maqsidConfig({
+  id: 'home',
   port: 5170,
   offline: true,
   plugins: [

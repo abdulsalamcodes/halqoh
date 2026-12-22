@@ -18,7 +18,8 @@ packages/shared/    shared by every app
   src/AppSwitcher.svelte floating Maqsid button + app sheet (Adhkaar, Planner)
   src/AppsSheet.svelte   the app sheet (also behind Halqah's "Apps" button)
   src/maqsid.css       colours and base styles
-  src/sw.js           offline support
+  src/pwa.js          offline support: registers the service worker, update and install prompts
+  pwa/                service worker template and its build plugin
   vite.js             maqsidConfig() + maqsidSite(): build setup and SEO
 scripts/brand-images.mjs   draws social cards and icons
 ```
@@ -62,20 +63,34 @@ To add, change or remove a session, edit that file and commit it. Only entries w
   (1080 × 1350) are drawn on the device in `src/lib/poster.js`, with a QR code to the page;
   on phones they can be shared straight to WhatsApp, or downloaded.
 
-## Halqah: installable app (PWA)
+## Installable apps that work offline (PWA)
 
-- The manifest and icons are generated at build time (`npm run images` redraws the icons
-  and iOS launch screens).
-- `apps/halqah/pwa/sw.js` is Halqah's service worker template. `npm run build` fills in
-  the file list and a version hash and writes `dist/sw.js`. Pages, scripts and styles are
-  cached per build, and the session list is part of the bundle, so Halqah works fully offline.
-- After a deploy, open pages show a small "Refresh" prompt.
-- The service worker only runs in production builds, not in `npm run dev`.
+Every app (Home, Halqah, Adhkaar, Planner) installs to a phone's home screen and works
+offline from the first visit.
+
+- `maqsidConfig({ id, offline: true })` turns it on. It adds the home-screen tags to every
+  page and, at build time, writes `dist/sw.js` from `packages/shared/pwa/sw.js` with the
+  build's file list and a version hash. The manifest and icons come from `maqsidSite()`
+  (`npm run images` redraws the icons and iOS launch screens).
+- The service worker precaches each build's pages, scripts, styles and icons, and the Google
+  Fonts the pages use. Halqah's sessions and the adhkaar are part of each app's bundle, and
+  plans, counters and saved sessions stay on the device, so nothing an app shows needs the
+  network.
+- Still online-only: lecture audio and join links (other sites), WhatsApp sharing, and
+  Halqah's teacher and session pages opened fresh from a link (offline they open in the cached
+  Discover page). Each app is its own site, so an app works offline once it has been opened
+  once; opening Home doesn't install the others.
+- After a deploy, open pages show a small "Refresh" prompt. Phones also get a quiet install
+  hint after a few visits.
+- `src/main.js` calls `enableOffline('<App name>')` (Halqah: `src/pwa.js`). The service worker
+  only runs in production builds, not in `npm run dev`.
+- `npm test -w @maqsid/shared` runs the service worker against a model of the browser's caches,
+  online and offline.
 
 ## Add an app
 
 1. Add an entry to `APPS` (and a port to `DEV_PORTS`) in `packages/shared/src/apps.js`.
-2. Copy `apps/adhkaar` as a starting point: `package.json` (rename), `vite.config.js` (port, `maqsidSite({ id })`), `index.html`, `src/main.js`.
+2. Copy `apps/adhkaar` as a starting point: `package.json` (rename), `vite.config.js` (`id`, port, `maqsidSite({ id })`), `index.html`, `src/main.js` (`enableOffline('<name>')`).
 3. Add a `dev:<name>` script to the root `package.json`, then run `npm install` and `npm run images`.
 4. In the root `vercel.json`, add a service for it and a host rewrite above the `home` catch-all.
 
