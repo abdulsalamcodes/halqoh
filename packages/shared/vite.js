@@ -1,35 +1,36 @@
 // Shared Vite setup for every Maqsid app.
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
-import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { APPS, BRAND, SITE, ICONS, appUrl, getApp } from './src/apps.js'
+import { maqsidAppHead, maqsidServiceWorker } from './pwa/vite-pwa.js'
 
 // Vite runs with the app folder (apps/<name>) as the working directory.
 const repoRoot = resolve(process.cwd(), '../..')
 
-function serviceWorker() {
-  return {
-    name: 'maqsid-offline',
-    apply: 'build',
-    generateBundle() {
-      const source = readFileSync(resolve(repoRoot, 'packages/shared/src/sw.js'), 'utf8')
-        .replace('__VERSION__', Date.now().toString(36))
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source })
-    },
-  }
-}
-
 /**
  * @param {object} o
+ * @param {string} o.id         app id from apps.js ('home' for the directory)
  * @param {number} o.port       dev server port (keep in sync with DEV_PORTS in apps.js)
  * @param {object} [o.input]    extra HTML entry points for multi-page apps
- * @param {boolean} [o.offline] emit the offline service worker
+ * @param {boolean|object} [o.offline]  make the app installable and usable
+ *   offline: home-screen tags and a service worker that precaches the whole
+ *   app. An object is passed to maqsidServiceWorker (fallbacks, offline link).
  * @param {Array} [o.plugins]
  */
-export function maqsidConfig({ port, input, offline = false, plugins = [] }) {
+export function maqsidConfig({ id, port, input, offline = false, plugins = [] }) {
+  const pwa = []
+  if (offline) {
+    if (!id) throw new Error('maqsidConfig: offline needs the app id')
+    const name = id === 'home' ? BRAND.name : getApp(id).name
+    const background = themeOf(id).bg
+    pwa.push(
+      maqsidAppHead({ name, background }),
+      maqsidServiceWorker({ id, name, background, ...(offline === true ? {} : offline) }),
+    )
+  }
   return defineConfig({
-    plugins: [svelte(), offline && serviceWorker(), ...plugins].filter(Boolean),
+    plugins: [svelte(), ...pwa, ...plugins],
     envDir: repoRoot,
     server: { port, strictPort: true },
     preview: { port },

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { APPS, BRAND, ICONS, appUrl } from '../packages/shared/src/apps.js'
 import { faviconSvg, LIGHT } from '../packages/shared/vite.js'
-import { IOS_LAUNCH_SCREENS } from '../apps/halqah/pwa/vite-pwa.js'
+import { IOS_LAUNCH_SCREENS } from '../packages/shared/pwa/vite-pwa.js'
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 if (!existsSync(CHROME)) { console.error('Chrome not found; set CHROME=/path/to/chrome'); process.exit(1) }
@@ -116,8 +116,7 @@ for (const id of ['home', ...APPS.map(a => a.id)].filter(id => !only.length || o
   shot(iconHtml(id, 512), join(dir, 'icon-512.png'), 512, 512)
   shot(iconHtml(id, 192), join(dir, 'icon-192.png'), 192, 192)
   shot(maskableHtml(id, 512), join(dir, 'maskable-512.png'), 512, 512)
-  if (id === 'halqah') {
-    mkdirSync(join(dir, 'splash'), { recursive: true })
-    for (const [w, h] of IOS_LAUNCH_SCREENS) shot(splashHtml(id, w, h), join(dir, 'splash', `launch-${w}x${h}.png`), w, h)
-  }
+  // iOS launch screens; the app's <head> lists them once they exist.
+  mkdirSync(join(dir, 'splash'), { recursive: true })
+  for (const [w, h] of IOS_LAUNCH_SCREENS) shot(splashHtml(id, w, h), join(dir, 'splash', `launch-${w}x${h}.png`), w, h)
 }

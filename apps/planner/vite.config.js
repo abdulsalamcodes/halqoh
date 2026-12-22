@@ -15,6 +15,7 @@ const prerender = `
   </ul>`
 
 export default maqsidConfig({
+  id: 'planner',
   port: 5175,
   offline: true,
   plugins: [

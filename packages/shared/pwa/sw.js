@@ -1,28 +1,35 @@
-/* Halqah service worker.
+/* Maqsid service worker, shared by every app.
  *
- * This file is a template: at build time vite.config.js fills in the
- * version and the list of files to precache, and writes it to dist/sw.js.
+ * This file is a template: at build time pwa/vite-pwa.js fills in the app,
+ * the version and the list of files to precache, and writes dist/sw.js.
  *
  * Strategy
- * - App shell (HTML pages, JS, CSS, icons) is precached per build and served
- *   cache-first. The session list is part of the JS bundle, so the whole app
- *   works offline.
+ * - The app shell (HTML pages, JS, CSS, icons) is precached per build and
+ *   served cache-first. Every app's content (sessions, adhkaar, plans) is in
+ *   its JS bundle or saved on the device, so each app works fully offline
+ *   from the first visit.
  * - Each build has its own cache. A new build installs in the background and
  *   takes over straight away; open pages get a small "Refresh" prompt and the
  *   next page you open is the new version, so nobody stays on an old build.
- * - Google Fonts are cached so the Arabic text keeps its typeface offline.
+ * - Google Fonts are cached so Arabic and Latin text keep their typeface.
+ * - Anything on another site (lecture audio, join links) goes to the network.
  */
 
-const VERSION = '__HALQOH_VERSION__'
-const PRECACHE_URLS = __HALQOH_PRECACHE__
-const FONT_SHEETS = __HALQOH_FONT_SHEETS__
+const APP = __MAQSID_APP__
+const VERSION = __MAQSID_VERSION__
+const PRECACHE_URLS = __MAQSID_PRECACHE__
+const FONT_SHEETS = __MAQSID_FONT_SHEETS__
+const FALLBACKS = __MAQSID_FALLBACKS__.map(([pattern, page]) => [new RegExp(pattern), page])
+const OFFLINE_HTML = __MAQSID_OFFLINE_HTML__
 
-const PREFIX = 'halqoh-'
+const PREFIX = `maqsid-${APP}-`
 const SHELL_CACHE = `${PREFIX}shell-${VERSION}`
 const RUNTIME_CACHE = `${PREFIX}runtime-v1`
 const FONT_CACHE = `${PREFIX}fonts-v1`
-// Anything else with the prefix (old builds, the old data cache) is deleted on activate.
 const KEEP = new Set([SHELL_CACHE, RUNTIME_CACHE, FONT_CACHE])
+// Caches from earlier service workers on these sites: Halqah's own
+// ("halqoh-…") and the first shared one ("zad-<build>", then "maqsid-<build>").
+const OLD = /^(halqoh-|zad-|maqsid-[a-z0-9]+$)/
 
 const MAX_RUNTIME_ENTRIES = 60
 const MAX_FONT_ENTRIES = 40
@@ -46,7 +53,7 @@ self.addEventListener('activate', (event) => {
     const names = await caches.keys()
     await Promise.all(
       names
-        .filter((name) => name.startsWith(PREFIX) && !KEEP.has(name))
+        .filter((name) => (name.startsWith(PREFIX) && !KEEP.has(name)) || OLD.test(name))
         .map((name) => caches.delete(name)),
     )
     await self.clients.claim()
@@ -85,11 +92,12 @@ self.addEventListener('fetch', (event) => {
 })
 
 // Map a navigation URL to the precached page for it: "/" → "/index.html",
-// "/calendar" → "/calendar.html". Query strings are ignored.
+// "/calendar" → "/calendar.html". Query strings and hashes are ignored.
 function pageKey(url) {
   let path = url.pathname
   if (path === '/' || path === '') return '/index.html'
   if (path.endsWith('/')) path = path.slice(0, -1)
+  if (path.endsWith('/index.html')) return path
   if (!path.endsWith('.html')) path += '.html'
   return path
 }
@@ -102,13 +110,12 @@ async function handleNavigation(event, url) {
   try {
     return await fetch(event.request)
   } catch (_) {
-    // Teacher and session pages are the Discover app at their own address:
-    // offline, the cached Discover page opens them.
-    if (/^\/(teachers|sessions)\//.test(url.pathname)) {
-      const app = await caches.match('/index.html', { cacheName: SHELL_CACHE })
+    for (const [pattern, page] of FALLBACKS) {
+      if (!pattern.test(url.pathname)) continue
+      const app = await caches.match(page, { cacheName: SHELL_CACHE })
       if (app) return app
     }
-    return offlinePage()
+    return new Response(OFFLINE_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
   }
 }
 
@@ -145,10 +152,11 @@ async function handleFont(event, request) {
   return cached
 }
 
-
-// Fetch the Google Fonts stylesheets the pages use, and the latin and arabic
-// font files they point to, so text looks right on the first offline launch.
-// Google labels each @font-face with a comment like "/* latin */".
+// Fetch the Google Fonts stylesheets the pages use, and the font files they
+// point to, so text looks right on the first offline launch. Google labels
+// each @font-face with a comment like "/* latin */"; only the latin and
+// arabic ones are fetched. A sheet with no labels (one cut down to a few
+// characters with &text=) is small, so all of its files are fetched.
 async function warmFonts() {
   const cache = await caches.open(FONT_CACHE)
   await Promise.all(FONT_SHEETS.map(async (sheetUrl) => {
@@ -158,10 +166,10 @@ async function warmFonts() {
     await cache.put(sheetUrl, res)
 
     const wanted = new Set()
-    for (const part of css.split(/(?=\/\*\s*[\w-]+\s*\*\/)/)) {
-      if (!FONT_SUBSETS.test(part.slice(0, 40))) continue
-      const match = part.match(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/)
-      if (match) wanted.add(match[1])
+    const labelled = /\/\*\s*[\w-]+\s*\*\//.test(css)
+    for (const part of labelled ? css.split(/(?=\/\*\s*[\w-]+\s*\*\/)/) : [css]) {
+      if (labelled && !FONT_SUBSETS.test(part.slice(0, 40))) continue
+      for (const match of part.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)) wanted.add(match[1])
     }
     await Promise.all([...wanted].map(async (fontUrl) => {
       if (await cache.match(fontUrl)) return
@@ -177,20 +185,7 @@ async function trim(cacheName, max) {
   for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i])
 }
 
-function offlinePage() {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F4F1EA"><title>Offline – Halqah</title>
-<style>html,body{height:100%;margin:0;background:#F4F1EA;color:#18201C;font-family:'IBM Plex Sans',system-ui,-apple-system,sans-serif}
-main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center;box-sizing:border-box}
-h1{font-weight:500;font-size:1.3rem;margin:0}p{margin:0;color:#4B544E;font-size:.9rem;max-width:22rem;line-height:1.5}
-a{color:#F4F1EA;background:#2E6A55;padding:.7rem 1.3rem;border-radius:999px;text-decoration:none;font-weight:500;font-size:.9rem}</style></head>
-<body><main><h1>You're offline</h1><p>This page needs a connection. Your saved sessions are still here.</p>
-<a href="/mysessions.html">Open saved sessions</a></main></body></html>`
-  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
-}
-
-// ── Notifications (session reminders) ──────────────────────────────────────
+// ── Notifications (Halqah's session reminders) ─────────────────────────────
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const target = (event.notification.data && event.notification.data.url) || '/'

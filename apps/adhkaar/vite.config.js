@@ -25,6 +25,7 @@ function prerender() {
 }
 
 export default maqsidConfig({
+  id: 'adhkaar',
   port: 5176,
   offline: true,
   plugins: [

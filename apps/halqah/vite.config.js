@@ -1,5 +1,4 @@
 import { maqsidConfig, maqsidSite } from '@maqsid/shared/vite'
-import { halqahAppHead, halqahServiceWorker } from './pwa/vite-pwa.js'
 import { halqahSharePages, sharePagePaths } from './share/vite-share-pages.js'
 
 const prerender = `
@@ -13,6 +12,7 @@ const prerender = `
   <p><a href="/about.html">About Halqah</a></p>`
 
 export default maqsidConfig({
+  id: 'halqah',
   port: 5173,
   input: {
     index: 'index.html',
@@ -20,9 +20,13 @@ export default maqsidConfig({
     mysessions: 'mysessions.html',
     about: 'about.html',
   },
+  offline: {
+    // Teacher and session pages are the Discover app at their own address:
+    // offline, the cached Discover page opens them.
+    fallbacks: [['^/(teachers|sessions)/', '/index.html']],
+    offline: { href: '/mysessions.html', label: 'Open saved sessions', text: 'This page needs a connection. Your saved sessions are still here.' },
+  },
   plugins: [
-    halqahAppHead(),
-    halqahServiceWorker(),
     halqahSharePages(),
     maqsidSite({
       id: 'halqah',
