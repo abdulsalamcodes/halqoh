@@ -119,3 +119,13 @@ test('bad backups are refused', () => {
     file({ ...p, ends: [15, 10], days: ['2026-01-01', '2026-01-02'] }), file({ ...p, ends: [], days: ['2026-01-01'] }),
     file({ ...p, days: ['<b>'], ends: [15] })]) assert.equal(P.fromFile(t), null, t)
 })
+
+test('muraja’ah offers 1 to 4 pages a day, and keeps a plan’s older size', () => {
+  const ids = (...a) => E.sizesFor(...a).map(s => s.id)
+  assert.deepEqual(ids('murajaah'), ['page', 'two', 'three', 'four'])
+  assert.deepEqual(ids('murajaah', 'half'), ['half', 'page', 'two', 'three', 'four'])
+  assert.deepEqual(ids('hifz'), ['third', 'half', 'page', 'two'])
+  assert.equal(E.allEnds([], 'three', total).length, 202)
+  assert.equal(E.allEnds([], 'four', total).length, 151)
+  for (const t of Object.values(E.TRACKS)) assert.ok(t.sizes.includes(t.size))
+})

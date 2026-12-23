@@ -1,6 +1,6 @@
 <script>
   import { dialog } from './dialog.js'
-  import { SIZES } from './engine.js'
+  import { sizesFor } from './engine.js'
   import { span } from './format.js'
   import Forecast from './Forecast.svelte'
 
@@ -34,7 +34,7 @@
       <section>
         <h3>New portion each day</h3>
         <div class="choices">
-          {#each SIZES as s}<button class="choice" aria-pressed={plan.size === s.id} onclick={() => onsize(s.id)}>{s.label}</button>{/each}
+          {#each sizesFor(plan.track, plan.size) as s}<button class="choice" aria-pressed={plan.size === s.id} onclick={() => onsize(s.id)}>{s.label}</button>{/each}
         </div>
         <p class="note">{left} new {left === 1 ? 'portion' : 'portions'} left{left >= 60 ? `, about ${span(left)}` : ''}.{info.finishedToday ? ' A new pace starts with your next day.' : ''}</p>
         <Forecast ends={info.ends} reps={info.reps} day={info.day} />

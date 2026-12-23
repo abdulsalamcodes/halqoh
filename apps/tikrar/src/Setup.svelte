@@ -1,5 +1,5 @@
 <script>
-  import { TRACKS, SIZES, LINES, pageOrder, allEnds, dayWork, minutes } from './engine.js'
+  import { TRACKS, sizesFor, LINES, pageOrder, allEnds, dayWork, minutes } from './engine.js'
   import { JUZ_PAGES } from './quran.js'
   import { newPlan } from './plan.js'
   import { time, span } from './format.js'
@@ -10,7 +10,13 @@
   let track = $state('hifz')
   let from = $state(1)
   let to = $state(30)
-  let size = $state('page')
+  let size = $state(TRACKS.hifz.size)
+
+  function pick(id) {
+    if (id === track) return
+    track = id
+    size = TRACKS[id].size
+  }
 
   const reps = $derived(TRACKS[track].reps)
   const ends = $derived(allEnds([], size, pageOrder(from, to).length * LINES))
@@ -29,7 +35,7 @@
     <h2 class="mono label">Your path</h2>
     <div class="tracks">
       {#each Object.entries(TRACKS) as [id, t]}
-        <button class="choice" aria-pressed={track === id} onclick={() => track = id}>
+        <button class="choice" aria-pressed={track === id} onclick={() => pick(id)}>
           <span class="t-top"><b>{t.name}</b><span lang="ar">{t.ar}</span></span>
           <span class="note">{t.hint}. New portions ×{t.reps}.</span>
         </button>
@@ -56,7 +62,7 @@
   <section>
     <h2 class="mono label">New portion each day</h2>
     <div class="choices">
-      {#each SIZES as s}<button class="choice" aria-pressed={size === s.id} onclick={() => size = s.id}>{s.label}</button>{/each}
+      {#each sizesFor(track) as s}<button class="choice" aria-pressed={size === s.id} onclick={() => size = s.id}>{s.label}</button>{/each}
     </div>
   </section>
 

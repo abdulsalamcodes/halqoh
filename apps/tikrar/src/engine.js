@@ -16,8 +16,8 @@ export const CYCLE = 6
 export const MIN_PER_PAGE = 1.5
 
 export const TRACKS = {
-  hifz:     { name: 'Hifdh', ar: 'مسار الحفظ', reps: 40, hint: 'I am memorising new portions' },
-  murajaah: { name: 'Muraja’ah', ar: 'مسار المراجعة', reps: 30, hint: 'I have memorised, and want mastery' },
+  hifz:     { name: 'Hifdh', ar: 'مسار الحفظ', reps: 40, hint: 'I am memorising new portions', sizes: ['third', 'half', 'page', 'two'], size: 'page' },
+  murajaah: { name: 'Muraja’ah', ar: 'مسار المراجعة', reps: 30, hint: 'I have memorised, and want mastery', sizes: ['page', 'two', 'three', 'four'], size: 'three' },
 }
 
 export const SIZES = [
@@ -25,7 +25,13 @@ export const SIZES = [
   { id: 'half', label: 'Half a page' },
   { id: 'page', label: '1 page' },
   { id: 'two', label: '2 pages' },
+  { id: 'three', label: '3 pages' },
+  { id: 'four', label: '4 pages' },
 ]
+
+/** The sizes a track offers, plus the one a plan already uses. */
+export const sizesFor = (track, current) =>
+  SIZES.filter(s => TRACKS[track].sizes.includes(s.id) || s.id === current)
 
 /** Pages in the order they will be memorised; juz run backwards if from > to. */
 export function pageOrder(from, to) {
@@ -45,7 +51,7 @@ export function nextEnd(pos, size, total) {
     const page = Math.floor(pos / LINES) * LINES
     end = pos - page < 8 ? page + 8 : page + LINES
   } else {
-    const n = { third: 5, page: LINES, two: LINES * 2 }[size]
+    const n = { third: 5, page: LINES, two: LINES * 2, three: LINES * 3, four: LINES * 4 }[size]
     end = (Math.floor(pos / n) + 1) * n
   }
   return Math.min(end, total)
