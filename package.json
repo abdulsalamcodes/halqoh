@@ -19,6 +19,7 @@
     "dev:tikrar": "npm run dev -w @maqsid/tikrar",
     "build": "npm run build --workspaces --if-present",
     "images": "node scripts/brand-images.mjs",
+    "fliers": "node scripts/fliers.mjs",
     "test": "npm test --workspaces --if-present"
   },
   "devDependencies": {

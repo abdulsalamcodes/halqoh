@@ -23,6 +23,7 @@ packages/shared/    shared by every app
   pwa/                service worker template and its build plugin
   vite.js             maqsidConfig() + maqsidSite(): build setup and SEO
 scripts/brand-images.mjs   draws social cards and icons
+scripts/fliers.mjs  draws the promotional fliers into ~/Downloads (npm run build, then npm run fliers)
 ```
 
 `maqsidSite()` generates each app's SEO from `apps.js` at build time: title, description, canonical URL, Open Graph / Twitter tags, JSON-LD, plus `robots.txt`, `sitemap.xml`, `llms.txt`, `manifest.webmanifest` and `favicon.svg`. Pages also carry plain-HTML content for crawlers that don't run JavaScript.
