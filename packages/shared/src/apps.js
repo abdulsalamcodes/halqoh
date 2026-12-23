@@ -41,6 +41,16 @@ export const APPS = [
     color: '#2E6A55',
     icon: 'planner',
   },
+  {
+    id: 'tikrar',
+    name: 'Tikrar',
+    ar: 'تكرار',
+    tagline: 'Memorise the Quran by repetition',
+    description: 'A daily Quran memorisation plan built on repetition: what to memorise, link and revise today, with a counter for every recitation. For new hifdh and for mastery.',
+    color: '#2E6A55',
+    icon: 'tikrar',
+    category: 'EducationalApplication',
+  },
 ]
 
 export const ICONS = {
@@ -48,12 +58,13 @@ export const ICONS = {
   halqah:  ['M3 18v-6a9 9 0 0118 0v6', 'M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3z', 'M3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z'],
   adhkaar: ['M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z'],
   planner: ['M9 11l3 3L22 4', 'M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11'],
+  tikrar:  ['M17 2l4 4-4 4', 'M3 11V9a3 3 0 013-3h15', 'M7 22l-4-4 4-4', 'M21 13v2a3 3 0 01-3 3H3'],
   apps:    ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
   arrow:   ['M5 12h14', 'M13 5l7 7-7 7'],
 }
 
 // Local dev ports, one per app (see each app's vite.config.js).
-export const DEV_PORTS = { home: 5170, halqah: 5173, adhkaar: 5176, planner: 5175 }
+export const DEV_PORTS = { home: 5170, halqah: 5173, adhkaar: 5176, planner: 5175, tikrar: 5177 }
 
 /** Full URL of an app, e.g. appUrl('planner') → https://planner.maqsid.ng/ */
 export function appUrl(id, path = '/', dev = !!import.meta.env?.DEV) {

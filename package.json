@@ -16,6 +16,7 @@
     "dev:halqah": "npm run dev -w @maqsid/halqah",
     "dev:adhkaar": "npm run dev -w @maqsid/adhkaar",
     "dev:planner": "npm run dev -w @maqsid/planner",
+    "dev:tikrar": "npm run dev -w @maqsid/tikrar",
     "build": "npm run build --workspaces --if-present",
     "images": "node scripts/brand-images.mjs",
     "test": "npm test --workspaces --if-present"

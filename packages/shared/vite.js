@@ -43,7 +43,7 @@ export function maqsidConfig({ id, port, input, offline = false, plugins = [] })
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 // Apps already moved to the light "Paper & Ink" system.
-export const LIGHT = new Set(['home', 'halqah', 'adhkaar', 'planner'])
+export const LIGHT = new Set(['home', 'halqah', 'adhkaar', 'planner', 'tikrar'])
 const themeOf = id => LIGHT.has(id)
   ? { bg: '#F4F1EA', scheme: 'light' }
   : { bg: '#07101C', scheme: 'dark' }

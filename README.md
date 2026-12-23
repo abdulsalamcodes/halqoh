@@ -8,6 +8,7 @@ Free Muslim apps at **[maqsid.ng](https://maqsid.ng)**, built to help us on the 
 | Halqah | Islamic lectures & halaqat, with a daily calendar | `halqah.maqsid.ng` | `apps/halqah` |
 | Adhkaar | Morning & evening adhkaar with a counter (offline) | `adhkaar.maqsid.ng` | `apps/adhkaar` |
 | Planner | Ramadan / ibadah planner in small daily portions (offline) | `planner.maqsid.ng` | `apps/planner` |
+| Tikrar | Quran memorisation by repetition: new, rabt and muraja'ah (offline) | `tikrar.maqsid.ng` | `apps/tikrar` |
 
 ## Layout
 
@@ -35,6 +36,7 @@ npm run dev:home      # http://localhost:5170
 npm run dev:halqah    # http://localhost:5173
 npm run dev:adhkaar   # http://localhost:5176
 npm run dev:planner   # http://localhost:5175
+npm run dev:tikrar    # http://localhost:5177
 npm run build         # builds every app into apps/<name>/dist
 npm run images        # redraws og.png and icons (needs Google Chrome)
 ```
@@ -65,7 +67,7 @@ To add, change or remove a session, edit that file and commit it. Only entries w
 
 ## Installable apps that work offline (PWA)
 
-Every app (Home, Halqah, Adhkaar, Planner) installs to a phone's home screen and works
+Every app (Home, Halqah, Adhkaar, Planner, Tikrar) installs to a phone's home screen and works
 offline from the first visit.
 
 - `maqsidConfig({ id, offline: true })` turns it on. It adds the home-screen tags to every
@@ -87,6 +89,18 @@ offline from the first visit.
 - `npm test -w @maqsid/shared` runs the service worker against a model of the browser's caches,
   online and offline.
 
+## Tikrar: the method
+
+The rules live in `apps/tikrar/src/engine.js` and are covered by `npm test`.
+
+- **New:** perfect the day's portion, then recite it 40 times (hifdh track) or 30 (muraja'ah track).
+- **Rabt:** every day, link every portion that has not moved to muraja'ah yet (26 to 31 days' worth).
+- **Muraja'ah:** from day 33, the oldest six portions leave rabt every six days (6, 12, 18…). Everything
+  that has left is revised once in every six days, one sixth a day.
+- A day only moves on when all its parts are done, so missed days pause the plan.
+- The app shows references for the 604-page, 15-line Madani mushaf (`quran.js`), not the Quran text.
+- Progress is in `localStorage`, with a backup file people can save and restore.
+
 ## Add an app
 
 1. Add an entry to `APPS` (and a port to `DEV_PORTS`) in `packages/shared/src/apps.js`.
@@ -98,7 +112,7 @@ The home page and app switcher pick it up automatically.
 
 ## Deploy (Vercel)
 
-All four apps deploy from **one Vercel project** using [Vercel Services](https://vercel.com/docs/services)
+All the apps deploy from **one Vercel project** using [Vercel Services](https://vercel.com/docs/services)
 (beta). The root `vercel.json` defines one service per app and sends each domain to its app:
 
 | Domain | Service | Folder |
@@ -106,20 +120,21 @@ All four apps deploy from **one Vercel project** using [Vercel Services](https:/
 | `halqah.maqsid.ng` | `halqah` | `apps/halqah` |
 | `adhkaar.maqsid.ng` | `adhkaar` | `apps/adhkaar` |
 | `planner.maqsid.ng` | `planner` | `apps/planner` |
+| `tikrar.maqsid.ng` | `tikrar` | `apps/tikrar` |
 | `maqsid.ng` and any other host | `home` | `apps/home` |
 | `www.maqsid.ng` | redirects to `maqsid.ng` | |
 
 - Each service installs from the repo root (`cd ../.. && npm ci`), so the workspace and
   `packages/shared` resolve. Keep that: a per-app install can deploy green and still fail.
 - Each app's headers (security policy, service worker and asset caching) live on its service.
-- In the Vercel project, leave **Root Directory** empty (the repo root) and add all five
+- In the Vercel project, leave **Root Directory** empty (the repo root) and add all these
   domains to this one project.
 - **Previews only show the home page**, because a preview has one address and the domain
   rules never match there. Check other apps locally with `npm run dev`.
 - **After every production deploy, check every site**, not just the home page:
 
   ```bash
-  for h in maqsid.ng halqah.maqsid.ng adhkaar.maqsid.ng planner.maqsid.ng; do printf '%s ' "$h"; curl -s -o /dev/null -w '%{http_code}\n' "https://$h/"; done
+  for h in maqsid.ng halqah.maqsid.ng adhkaar.maqsid.ng planner.maqsid.ng tikrar.maqsid.ng; do printf '%s ' "$h"; curl -s -o /dev/null -w '%{http_code}\n' "https://$h/"; done
   ```
 
   All should print `200` (`www.maqsid.ng` gives `308`). If one fails, promote the previous
@@ -130,7 +145,7 @@ DNS at your `.ng` registrar:
 | Type | Name | Value |
 |---|---|---|
 | A | `@` | `76.76.21.21` |
-| CNAME | `www` / `halqah` / `adhkaar` / `planner` | `cname.vercel-dns.com` |
+| CNAME | `www` / `halqah` / `adhkaar` / `planner` / `tikrar` | `cname.vercel-dns.com` |
 
 Any static host works too: run `npm run build` and serve `apps/<name>/dist`.
 

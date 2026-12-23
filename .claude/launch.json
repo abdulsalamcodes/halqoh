@@ -36,6 +36,15 @@
         "dev:planner"
       ],
       "port": 5175
+    },
+    {
+      "name": "tikrar",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:tikrar"
+      ],
+      "port": 5177
     }
   ]
 }
