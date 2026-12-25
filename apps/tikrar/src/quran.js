@@ -1,5 +1,5 @@
 // Where each page, juz and surah begins in the 15-line, 604-page Madani mushaf.
-// References only: no Quran text is stored or shown.
+// References only: the text itself is in quran-uthmani.txt (see mushaf.js).
 // Page and juz starts: alquran.cloud (Tanzil metadata). Surah names, ayah
 // counts and page ranges cross-checked against quran.com.
 

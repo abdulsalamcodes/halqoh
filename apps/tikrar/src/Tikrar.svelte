@@ -1,12 +1,13 @@
 <script>
   import { onMount } from 'svelte'
   import AppSwitcher from '@maqsid/shared/AppSwitcher.svelte'
-  import { TRACKS, runs, pageLabel, ayahLabel, minutes, dayWork, pagesOf, dateKey, LINES } from './engine.js'
+  import { TRACKS, runs, pageLabel, ayahLabel, pagesIn, minutes, dayWork, pagesOf, dateKey, LINES } from './engine.js'
   import { KEY, read, finishDay, check, toFile, fromFile } from './plan.js'
   import { amount, time } from './format.js'
   import Setup from './Setup.svelte'
   import Counter from './Counter.svelte'
   import Recite from './Recite.svelte'
+  import Reader from './Reader.svelte'
   import Settings from './Settings.svelte'
 
   const BACKUP_EVERY = 7
@@ -25,6 +26,7 @@
   let plan = $state.raw(load())
   let now = $state.raw(new Date())
   let open = $state(null) // 'new' | 'rabt' | 'review' | 'settings'
+  let reader = $state.raw(null) // the Quran, on top of whatever is open
   let toast = $state('')
   let install = $state.raw(null)
   let picker
@@ -150,11 +152,12 @@
 <input bind:this={picker} type="file" accept=".json,application/json" hidden onchange={restore} />
 
 {#if !plan}
-  <Setup onstart={start} onrestore={() => picker.click()} />
+  <Setup onread={() => reader = {}} onstart={start} onrestore={() => picker.click()} />
 {:else}
   <main>
     <header class="top">
       <p class="brand"><b>Tikrar</b> <span lang="ar">تكرار</span></p>
+      <button class="read" onclick={() => reader = {}}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3 4.500v14c4 0 7 .5 9 2 2-1.500 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.500v14" /></svg> Read</button>
       <button class="round" aria-label="Your plan and backup" onclick={() => open = 'settings'}>
         <svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" /><circle cx="16" cy="7" r="2" /><circle cx="8" cy="17" r="2" /></svg>
       </button>
@@ -225,16 +228,25 @@
 
   {#if open === 'new' && work.fresh}
     <Counter {portion} reps={info.reps} count={plan.today.count} perfected={plan.today.perfected}
-      onperfect={() => today({ perfected: true })} oncount={count => today({ count })} onclose={() => open = null} />
+      onperfect={() => today({ perfected: true })} oncount={count => today({ count })}
+      onlearn={() => reader = { mode: 'drill' }} onread={() => reader = { mode: plan.today.perfected ? 'count' : 'read' }} onclose={() => open = null} />
   {:else if open === 'rabt' && work.rabt}
     <Recite title="Rabt" hint="Recite all of this from memory, linked together, in one sitting." range={work.rabt} order={info.order}
-      weak={plan.weak} done={plan.today.rabt} onweak={toggleWeak} ondone={() => { today({ rabt: !plan.today.rabt }); open = null }} onclose={() => open = null} />
+      weak={plan.weak} done={plan.today.rabt} onread={pages => reader = { pages, title: 'Rabt' }} onweak={toggleWeak} ondone={() => { today({ rabt: !plan.today.rabt }); open = null }} onclose={() => open = null} />
   {:else if open === 'review' && work.review}
     <Recite title="Muraja’ah" hint="Today’s share of your older portions. You go through all of them every six days." range={work.review} order={info.order}
-      weak={plan.weak} done={plan.today.review} onweak={toggleWeak} ondone={() => { today({ review: !plan.today.review }); open = null }} onclose={() => open = null} />
+      weak={plan.weak} done={plan.today.review} onread={pages => reader = { pages, title: 'Muraja’ah' }} onweak={toggleWeak} ondone={() => { today({ review: !plan.today.review }); open = null }} onclose={() => open = null} />
   {:else if open === 'settings'}
     <Settings {plan} {info} {install} onsize={setSize} onbackup={backup} onrestore={() => picker.click()} onreset={reset} onclose={() => open = null} />
   {/if}
+{/if}
+
+{#if reader && open === 'new' && work?.fresh}
+  <Reader mode={reader.mode} title="New portion" {portion} pages={pagesIn(work.fresh, info.order)}
+    reps={info.reps} count={plan.today.count} oncount={count => today({ count })}
+    onperfect={() => { today({ perfected: true }); reader = null }} onclose={() => reader = null} />
+{:else if reader}
+  <Reader pages={reader.pages} title={reader.title} onclose={() => reader = null} />
 {/if}
 
 <div class="toast" role="status">{#if toast}<p>{toast}</p>{/if}</div>
@@ -242,7 +254,10 @@
 
 <style>
   main { max-width: 560px; margin: 0 auto; padding: 1rem 1.25rem 7rem; }
-  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top { display: flex; gap: .6rem; align-items: center; }
+  .brand { flex: 1; }
+  .read { min-height: 44px; display: flex; align-items: center; gap: .5rem; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--paper-raised); }
+  .read svg { width: 18px; height: 18px; }
   .brand b { font-weight: 600; }
   .brand span { color: var(--ink-2); margin-left: .25rem; }
 

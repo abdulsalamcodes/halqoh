@@ -5,7 +5,7 @@
   import { time, span } from './format.js'
   import Forecast from './Forecast.svelte'
 
-  let { onstart, onrestore } = $props()
+  let { onstart, onrestore, onread } = $props()
 
   let track = $state('hifz')
   let from = $state(1)
@@ -28,7 +28,8 @@
   <header>
     <p class="ar" lang="ar">تكرار</p>
     <h1>Memorise by repetition</h1>
-    <p class="lead">Tikrar tells you what to recite each day and keeps count. You recite from your own muṣḥaf.</p>
+    <p class="lead">Tikrar tells you what to recite each day and keeps count. Recite from your own muṣḥaf or from the Quran here.</p>
+    <button class="btn quiet read" onclick={onread}>Read the Quran</button>
   </header>
 
   <section>
@@ -85,6 +86,7 @@
   .ar { font-size: 1.5rem; color: var(--accent); line-height: 1.5; }
   h1 { font-weight: 300; font-size: var(--t-2xl); letter-spacing: -.02em; line-height: 1.1; }
   .lead { margin-top: .75rem; color: var(--ink-2); }
+  .btn.read { margin-top: 1.25rem; }
   section > .label { margin-bottom: .75rem; font-weight: 400; }
   .tracks { display: grid; gap: .5rem; }
   .tracks .choice { font-weight: 400; }
@@ -97,5 +99,5 @@
   .ahead h2 { font-size: var(--t-l); font-weight: 500; }
   .ahead > .note { margin-bottom: 1.25rem; }
   .ahead > .small { margin: .9rem 0 0; font-size: var(--t-xs); }
-  .btn.quiet { margin-top: -1.25rem; }
+  main > .btn.quiet { margin-top: -1.25rem; }
 </style>

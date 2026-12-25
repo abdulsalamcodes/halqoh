@@ -2,9 +2,10 @@
   // Full-screen repetition counter: the whole middle of the screen is the button.
   import { onMount } from 'svelte'
   import { dialog } from './dialog.js'
+  import { stayAwake, buzz } from './wake.js'
   import { pageLabel, ayahLabel } from './engine.js'
 
-  let { portion, reps, count, perfected, onperfect, oncount, onclose } = $props()
+  let { portion, reps, count, perfected, onperfect, oncount, onread, onlearn, onclose } = $props()
 
   const done = $derived(count >= reps)
   const ticks = $derived(Array.from({ length: reps }, (_, i) => (i * 360) / reps))
@@ -15,24 +16,10 @@
     if (done || now - lastTap < 250) return // ignore an accidental double tap
     lastTap = now
     oncount(count + 1)
-    try { navigator.vibrate?.(count + 1 >= reps ? [30, 60, 30] : (count + 1) % 10 ? 10 : 30) } catch {}
+    buzz(count + 1 >= reps, (count + 1) % 10 === 0)
   }
 
-  // Keep the screen awake while reciting.
-  onMount(() => {
-    let lock, gone = false
-    const hold = async () => {
-      if (document.visibilityState !== 'visible') return
-      try {
-        const l = await navigator.wakeLock?.request('screen')
-        if (gone) l?.release()
-        else lock = l
-      } catch {}
-    }
-    hold()
-    document.addEventListener('visibilitychange', hold)
-    return () => { gone = true; document.removeEventListener('visibilitychange', hold); lock?.release().catch(() => {}) }
-  })
+  onMount(stayAwake)
 </script>
 
 <div class="screen" role="dialog" aria-modal="true" aria-label="New portion" tabindex="-1" use:dialog={onclose}>
@@ -49,8 +36,10 @@
   {#if !perfected}
     <div class="perfect">
       <h3>First, perfect it</h3>
-      <p>Read this portion from the muṣḥaf until you can recite it from memory without a mistake. The {reps} repetitions start after that.</p>
-      <button class="btn" onclick={onperfect}>I’ve perfected it</button>
+      <p>Learn it until you can recite it from memory without a mistake, here or from your own muṣḥaf. The {reps} repetitions start after that.</p>
+      <button class="btn" onclick={onlearn}>Learn it ayah by ayah</button>
+      <button class="btn quiet" onclick={onread}>Just show the pages</button>
+      <button class="btn quiet" onclick={onperfect}>I’ve perfected it</button>
     </div>
   {:else}
     <button class="tap" onclick={tap} aria-label={done ? `All ${reps} repetitions done` : `Count one repetition. ${count} of ${reps} done`}>
@@ -65,6 +54,8 @@
     <footer>
       {#if done}
         <button class="btn" onclick={onclose}>Continue</button>
+      {:else}
+        <button class="btn quiet" onclick={onread}>Count with the Quran open</button>
       {/if}
       <div class="fix">
         <button class="btn quiet" disabled={!count} onclick={() => oncount(count - 1)}>Undo one</button>

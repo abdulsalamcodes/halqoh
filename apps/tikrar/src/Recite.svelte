@@ -3,7 +3,7 @@
   import { dialog } from './dialog.js'
   import { pageLabel, ayahLabel, runs, pagesIn } from './engine.js'
 
-  let { title, hint, range, order, weak, done, ondone, onweak, onclose } = $props()
+  let { title, hint, range, order, weak, done, ondone, onweak, onread, onclose } = $props()
   const parts = $derived(runs(range, order))
   const pages = $derived(pagesIn(range, order))
   const marked = $derived(pages.filter(p => weak.includes(p)).length)
@@ -26,11 +26,13 @@
         {#each pages as p}<button aria-pressed={weak.includes(p)} aria-label="Page {p}" onclick={() => onweak(p)}>{p}</button>{/each}
       </div>
     </details>
+    <button class="btn quiet" onclick={() => onread(pages)}>Open these pages</button>
     <button class="btn" class:quiet={done} onclick={ondone}>{done ? 'Mark as not recited' : 'I’ve recited it all'}</button>
   </div>
 </div>
 
 <style>
+  .btn + .btn { margin-top: .6rem; }
   .parts { list-style: none; border-top: 1px solid var(--line); }
   .parts li { display: grid; padding: .8rem 0; border-bottom: 1px solid var(--line); }
   .parts b { font-weight: 500; font-size: var(--t-l); }

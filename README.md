@@ -94,12 +94,15 @@ offline from the first visit.
 
 The rules live in `apps/tikrar/src/engine.js` and are covered by `npm test`.
 
+The Quran reader and the ayah-by-ayah counter are in `Reader.svelte` and `mushaf.js`. The text, `src/quran-uthmani.txt`, is a verbatim copy from the [Tanzil Project](https://tanzil.net) (CC BY 3.0: no changes allowed, keep the credit and link). A test pins its hash. To take a Tanzil correction, download "Uthmani, text with aya numbers" again and update the hash.
+
 - **New:** perfect the day's portion, then recite it 40 times (hifdh track) or 30 (muraja'ah track).
 - **Rabt:** every day, link every portion that has not moved to muraja'ah yet (26 to 31 days' worth).
 - **Muraja'ah:** from day 33, the oldest six portions leave rabt every six days (6, 12, 18…). Everything
   that has left is revised once in every six days, one sixth a day.
 - A day only moves on when all its parts are done, so missed days pause the plan.
-- The app shows references for the 604-page, 15-line Madani mushaf (`quran.js`), not the Quran text.
+- Page and line references are for the 604-page, 15-line Madani mushaf (`quran.js`). The reader's pages begin
+  and end in the same places, but its lines differ from the print.
 - Progress is in `localStorage`, with a backup file people can save and restore.
 
 ## Add an app
