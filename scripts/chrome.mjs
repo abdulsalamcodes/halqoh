@@ -74,8 +74,10 @@ export async function openChrome() {
     },
     async close() {
       const gone = new Promise(r => proc.on('exit', r))
-      await send('Browser.close').catch(() => {})
+      const kill = setTimeout(() => proc.kill('SIGKILL'), 3000) // it doesn't always quit when asked
+      send('Browser.close').catch(() => {})
       await gone
+      clearTimeout(kill)
       rmSync(profile, { recursive: true, force: true, maxRetries: 5 })
     },
   }
