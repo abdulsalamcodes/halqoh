@@ -10,19 +10,19 @@ const prerender = `
       <li><strong>Muraja’ah:</strong> from day 33 the oldest six days’ portions leave rabt every six days, and everything that has left is revised in full every six days.</li>
     </ul>
     <h2>Read and learn</h2>
-    <p>Read any page of the Quran, line for line like the Madani mushaf, or repeat a few ayahs at a time and join them as you go, with a counter below the text. Quran text from the <a href="https://tanzil.net">Tanzil Project</a>.</p>
+    <p>Read any page of the Quran, line for line like the Madani mushaf, or repeat a few ayahs at a time and join them as you go, with a counter below the text. Tap an ayah for its meaning in English, Hausa or Yoruba, from <a href="https://quranenc.com">QuranEnc.com</a>. Quran text from the <a href="https://tanzil.net">Tanzil Project</a>.</p>
     <p>Memorising and revising at once? Run one hifdh masaar and one muraja’ah masaar side by side. Missed a day? The plan waits for you.</p>`
 
 export default maqsidConfig({
   id: 'tikrar',
   port: 5177,
-  offline: true,
+  offline: { onDemand: /assets\/(en|ha|yo)-.*\.json$/ },
   plugins: [
     maqsidSite({
       id: 'tikrar',
       prerender,
       jsonld: {
-        featureList: ['Daily Quran memorisation plan', '40 or 30 repetition counter', 'Rabt and muraja’ah schedule', 'Hifdh and muraja’ah side by side', 'Quran reader with the 15 lines of the Madani mushaf', 'Ayah by ayah repetition counter', 'Weak page list', 'Backup file', 'Works offline'],
+        featureList: ['Daily Quran memorisation plan', '40 or 30 repetition counter', 'Rabt and muraja’ah schedule', 'Hifdh and muraja’ah side by side', 'Quran reader with the 15 lines of the Madani mushaf', 'Ayah by ayah repetition counter', 'Ayah meanings in English, Hausa and Yoruba', 'Weak page list', 'Backup file', 'Works offline'],
       },
       llms: `## What it does
 - Plans Quran memorisation with the Tikrar (repetition) method, on a hifdh track (40 repetitions) or a muraja'ah track (30 repetitions).

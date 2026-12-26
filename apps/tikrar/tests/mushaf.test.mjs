@@ -109,3 +109,13 @@ test('a page fits the width: short lines spread, long ones tighten a little', ()
   assert.ok(Math.abs(across(14, 7, lines[1]) - 360) < 0.01)
   assert.deepEqual(lines[2], { gap: 0, scale: 1 })
 })
+
+test('each translation is whole, credited, and in the ayahs’ order', () => {
+  for (const lang of Object.keys(M.LANGS)) {
+    const t = JSON.parse(readFileSync(new URL(`../src/meanings/${lang}.json`, import.meta.url), 'utf8'))
+    assert.equal(t.ayahs.length, ayahs.length, lang)
+    assert.ok(t.ayahs.every(a => a[0].trim() && a.length <= 2), lang)
+    assert.match(t.version, /^\d+\.\d+\.\d+$/)
+    assert.ok(t.title && t.key)
+  }
+})

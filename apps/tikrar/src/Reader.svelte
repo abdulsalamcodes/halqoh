@@ -9,6 +9,7 @@
   import { stayAwake, buzz } from './wake.js'
   import { SURAHS, JUZ_PAGES, PAGES } from './quran.js'
   import { fit } from './fit.js'
+  import Meaning from './Meaning.svelte'
   import { parse, onPage, pageLines, pageOf, surahPage, juzOf, portionAyahs, drillSteps, readerState, READER_KEY, GROUPS, REPEATS, TEXT_SIZES } from './mushaf.js'
 
   let { mode: firstMode = 'read', pages = null, portion = null, masaar = 'hifz', title = '', reps = 0, count = 0, oncount, onperfect, onclose } = $props()
@@ -26,6 +27,7 @@
   let failed = $state(false)
   let hidden = $state(false)
   let peek = $state(-1)
+  let looking = $state(-1) // the ayah whose meaning is open
   let panel = $state(false) // go-to list, or the ayah choices
   let scroller
 
@@ -58,7 +60,24 @@
     await tick()
     scroller?.scrollTo(0, 0)
   }
-  const turn = by => { const n = at + by; if (mode === 'drill' && !pages) return; if (n >= 0 && n < total) show(span ? span[n] : n + 1) }
+  const turn = by => { looking = -1; const n = at + by; if (mode === 'drill' && !pages) return; if (n >= 0 && n < total) show(span ? span[n] : n + 1) }
+
+  function tapAyah(i) {
+    if (hidden) peek = peek === i ? -1 : i
+    else look(looking === i ? -1 : i)
+  }
+  async function look(i) {
+    looking = i
+    if (i < 0) return
+    panel = false
+    if (!saved.meant) save({ meant: true })
+    show(pageOf(i))
+    await tick()
+    await new Promise(requestAnimationFrame) // the page has made room for it
+    reveal('.look')
+  }
+  /** Whether the next or previous ayah is on the pages open here. */
+  const near = by => { const i = looking + by; return i >= 0 && i < ayahs.length && (!span || span.includes(pageOf(i))) }
 
   // The mushaf opens from the right: the next page is to the left.
   let touch = null
@@ -103,9 +122,9 @@
     follow()
   }
   function follow() { if (drill) show(pageOf(chosen[step?.from ?? 0])) ; peek = -1; reveal() }
-  async function reveal() {
+  async function reveal(what = '.on') {
     await tick()
-    scroller?.querySelector('.on')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    scroller?.querySelector(what)?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
 
   let lastTap = 0
@@ -173,15 +192,15 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<div class="reader" role="dialog" aria-modal="true" aria-label={title || 'Quran'} tabindex="-1" use:dialog={onclose} onkeydown={key}>
+<div class="reader" role="dialog" aria-modal="true" aria-label={title || 'Quran'} tabindex="-1" use:dialog={() => (looking >= 0 ? looking = -1 : onclose())} onkeydown={key}>
   <header>
     <button class="round" aria-label="Close" onclick={onclose}><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" /></svg></button>
-    <button class="place" aria-expanded={panel} disabled={mode === 'count' || (mode === 'read' && !!pages)} onclick={() => panel = !panel}>
+    <button class="place" aria-expanded={panel} disabled={mode === 'count' || (mode === 'read' && !!pages)} onclick={() => { panel = !panel; looking = -1 }}>
       <b>{surahsHere || title || 'Quran'}</b>
       <span class="note">{mode === 'drill' ? 'Ayahs and repeats' : `Page ${page} · Juz ${juzOf(page)}`}
         {#if mode === 'drill' || (mode === 'read' && !pages)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d={panel ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} /></svg>{/if}</span>
     </button>
-    <button class="round" aria-label="Hide words" aria-pressed={hidden} onclick={() => { hidden = !hidden; peek = -1 }}>
+    <button class="round" aria-label="Hide words" aria-pressed={hidden} onclick={() => { hidden = !hidden; peek = looking = -1 }}>
       <svg class="i" viewBox="0 0 24 24">{#if hidden}<path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6 0 9.5 7 9.5 7a17 17 0 01-3 3.8M6.6 6.6A16.500 16.500 0 002.500 12S6 19 12 19a9.500 9.500 0 005.400-1.600" />{:else}<path d="M2.500 12S6 5 12 5s9.500 7 9.500 7-3.500 7-9.500 7-9.500-7-9.500-7z" /><circle cx="12" cy="12" r="3" />{/if}</svg>
     </button>
   </header>
@@ -234,7 +253,7 @@
           {#each printed as l}
             {#if l.surah}<h2><span>سورة {arabic(l.surah)}</span><b lang="en" dir="ltr">{SURAHS[l.surah - 1][0]}</b></h2>
             {:else if l.basmalah}<p class="line centred"><span>{l.basmalah}</span></p>
-            {:else}<p class="line" class:centred={l.centred}><span>{#each l.parts as a, n}{#if n}<span class="gap">{' '}</span>{/if}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions --><span class="ayah" class:on={active?.has(a.i)} class:peek={peek === a.i} onclick={() => { if (hidden) peek = peek === a.i ? -1 : a.i }}><span class="words">{#each bits(a.text) as b}{#if b === ' '}<span class="gap">{b}</span>{:else}{b}{/if}{/each}</span>{#if a.end}{#if a.text}<span class="gap">{' '}</span>{/if}<span class="end">{'\u06DD' + arabic(a.ayah)}</span>{/if}</span>{/each}</span></p>{/if}
+            {:else}<p class="line" class:centred={l.centred}><span>{#each l.parts as a, n}{#if n}<span class="gap">{' '}</span>{/if}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions --><span class="ayah" class:on={active?.has(a.i)} class:peek={peek === a.i} class:look={looking === a.i} onclick={() => tapAyah(a.i)}><span class="words">{#each bits(a.text) as b}{#if b === ' '}<span class="gap">{b}</span>{:else}{b}{/if}{/each}</span>{#if a.end}{#if a.text}<span class="gap">{' '}</span>{/if}<button class="end" lang="en" aria-label={hidden ? `Show ayah ${a.ayah}` : `Meaning of ayah ${a.ayah}`}>{'\u06DD' + arabic(a.ayah)}</button>{/if}</span>{/each}</span></p>{/if}
           {/each}
         </div>
       {/key}
@@ -246,13 +265,16 @@
             {#if a.basmalah}<p class="basmalah">{a.basmalah}</p>{/if}
           {/if}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <span class="ayah" class:on={active?.has(a.i)} class:peek={peek === a.i} onclick={() => { if (hidden) peek = peek === a.i ? -1 : a.i }}><span class="words">{held(a.text)}</span>{'\u00A0'}<span class="end">{'\u06DD' + arabic(a.ayah)}</span></span>{' '}
+          <span class="ayah" class:on={active?.has(a.i)} class:peek={peek === a.i} class:look={looking === a.i} onclick={() => tapAyah(a.i)}><span class="words">{held(a.text)}</span>{'\u00A0'}<button class="end" lang="en" aria-label={hidden ? `Show ayah ${a.ayah}` : `Meaning of ayah ${a.ayah}`}>{'\u06DD' + arabic(a.ayah)}</button></span>{' '}
         {/each}
       </div>
     {/if}
   </div>
 
-  {#if ayahs}
+  {#if ayahs && looking >= 0}
+    <Meaning i={looking} title={name(looking)} lang={saved.lang} hasPrev={near(-1)} hasNext={near(1)}
+      onlang={lang => save({ lang })} onmove={by => look(looking + by)} onclose={() => looking = -1} />
+  {:else if ayahs}
     {#if total > 1 && !(mode === 'drill' && !pages)}
       <nav aria-label="Pages">
         <button onclick={() => turn(1)} disabled={at >= total - 1}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg> Next</button>
@@ -262,7 +284,7 @@
     {/if}
 
     {#if mode === 'read' && !pages}
-      <footer><button class="btn quiet" onclick={enterDrill}>Memorise this page, ayah by ayah</button></footer>
+      <footer>{#if !saved.meant}<p class="note hint">Tap any ayah to read its meaning</p>{/if}<button class="btn quiet" onclick={enterDrill}>Memorise this page, ayah by ayah</button></footer>
     {:else if mode === 'drill' && finished}
       <footer class="end-row">
         <p><b>All joined, alhamdulillah.</b> Hide the words and recite it from memory.</p>
@@ -367,10 +389,13 @@
   .page h2 b { font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; }
   .basmalah { text-align: center; }
   .ayah { border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .end { color: var(--accent); white-space: nowrap; }
+  .end { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--accent); white-space: nowrap; cursor: pointer; }
+  .end:focus-visible { outline: 2px solid var(--accent-deep); border-radius: 6px; }
+  .ayah { cursor: pointer; }
   .focus .ayah:not(.on) .words { color: var(--ink-3); }
   .focus .ayah.on { background: var(--accent-soft); mix-blend-mode: multiply; }
   .printed.focus .ayah.on { background: linear-gradient(var(--accent-soft), var(--accent-soft)) center / 100% calc(var(--row) - 2px) no-repeat; }
+  .page .ayah.look { background: linear-gradient(#F1E3C6, #F1E3C6) center / 100% calc(var(--row, 2.2em) - 2px) no-repeat; mix-blend-mode: multiply; }
   .hidden .ayah:not(.peek) .words { color: transparent !important; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 78% / 100% 1px no-repeat; user-select: none; -webkit-user-select: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
   nav { display: flex; justify-content: space-between; align-items: center; padding: 0 .5rem; border-top: 1px solid var(--line); }
@@ -378,6 +403,7 @@
   nav button:disabled { opacity: .35; }
   nav svg { width: 18px; height: 18px; }
   footer { padding: .6rem 1rem calc(.9rem + env(safe-area-inset-bottom)); }
+  .hint { text-align: center; margin-bottom: .5rem; }
   .end-row { border-top: 1px solid var(--line); display: grid; gap: .75rem; }
   .end-row b { font-weight: 500; }
   .end-row .btn { padding-inline: .5rem; }

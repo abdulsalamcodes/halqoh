@@ -96,6 +96,8 @@ The rules live in `apps/tikrar/src/engine.js` and are covered by `npm test`.
 
 The Quran reader and the ayah-by-ayah counter are in `Reader.svelte` and `mushaf.js`. The text, `src/quran-uthmani.txt`, is a verbatim copy from the [Tanzil Project](https://tanzil.net) (CC BY 3.0: no changes allowed, keep the credit and link). A test pins its hash. To take a Tanzil correction, download "Uthmani, text with aya numbers" again and update the hash.
 
+Ayah meanings (`src/meanings`, English, Hausa and Yoruba) come from [QuranEnc.com](https://quranenc.com). Its terms: change nothing, credit the publisher and QuranEnc.com with the version, and keep up to date. Run `npm run translations` now and then to take new versions. They download when first opened, then work offline.
+
 - **New:** perfect the day's portion, then recite it 40 times (hifdh track) or 30 (muraja'ah track).
 - **Rabt:** every day, link every portion that has not moved to muraja'ah yet (26 to 31 days' worth).
 - **Muraja'ah:** from day 33, the oldest six portions leave rabt every six days (6, 12, 18…). Everything

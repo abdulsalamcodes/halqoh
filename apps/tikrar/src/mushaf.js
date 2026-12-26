@@ -148,6 +148,9 @@ export function drillSteps(pages, group, join) {
 }
 
 // ── What the reader remembers on this device ──────────────────────────────
+/** Languages the meanings come in. */
+export const LANGS = { en: 'English', ha: 'Hausa', yo: 'Yorùbá' }
+
 export const READER_KEY = 'maqsid_tikrar_reader'
 export const GROUPS = [1, 2, 3, 5]
 export const REPEATS = [3, 5, 7, 10, 20]
@@ -167,6 +170,8 @@ export function readerState(raw) {
     group: GROUPS.includes(r.group) ? r.group : 1,
     reps: REPEATS.includes(r.reps) ? r.reps : 10,
     join: r.join !== false,
+    lang: Object.hasOwn(LANGS, r.lang) ? r.lang : 'en',
+    meant: r.meant === true, // has opened a meaning before
     view: r.view === 'flow' ? 'flow' : 'mushaf',
     // One place for each masaar. The first version had a single 'portion'.
     hifz: drill(r.hifz ?? r.portion),

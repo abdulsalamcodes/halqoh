@@ -145,6 +145,15 @@ test('precaches the app shell, icons and fonts, and skips crawler files', () => 
   } finally { rmSync(d.dir, { recursive: true, force: true }) }
 })
 
+test('big optional files are left out of the precache', () => {
+  const d = makeDist()
+  try {
+    const opts = { id: 'adhkaar', name: 'Adhkaar', background: '#F4F1EA' }
+    const { urls } = buildServiceWorker(d.bundle, d.out, d.pub, { ...opts, onDemand: /index-abc\.css$/ })
+    assert.ok(!urls.includes('/assets/index-abc.css') && urls.includes('/assets/index-abc.js'))
+  } finally { rmSync(d.dir, { recursive: true, force: true }) }
+})
+
 test('version changes when a file changes', () => {
   const d = makeDist()
   try {

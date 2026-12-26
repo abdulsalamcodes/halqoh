@@ -89,12 +89,14 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
  *   home page answers every path.
  * @param {{href:string,label:string,text?:string}} [o.offline]
  *   link and text on the offline page, shown when no fallback fits.
+ * @param {RegExp} [o.onDemand]
+ *   big files not everyone needs: not precached, but kept once fetched.
  */
-export function buildServiceWorker(bundleFiles, outDir, publicDir, { id, name, background, fallbacks = [['^/', '/index.html']], offline }) {
+export function buildServiceWorker(bundleFiles, outDir, publicDir, { id, name, background, fallbacks = [['^/', '/index.html']], offline, onDemand }) {
   // Map each served path to where its bytes are on disk right now.
   const sources = new Map()
   for (const file of bundleFiles) {
-    if (!file.endsWith('.map') && !SKIP_FILES.test(file)) sources.set(file, join(outDir, file))
+    if (!file.endsWith('.map') && !SKIP_FILES.test(file) && !onDemand?.test(file)) sources.set(file, join(outDir, file))
   }
   if (publicDir) {
     for (const full of PUBLIC_PRECACHE.flatMap((p) => collect(resolve(publicDir, p)))) {
