@@ -1,15 +1,16 @@
 <script>
   // Starting a masaar: four short screens, one question on each. The path at
   // the top fills in with the answers and leads back to any of them.
-  import { onMount, tick } from 'svelte'
+  import { onMount, tick, untrack } from 'svelte'
   import { fly } from 'svelte/transition'
   import { TRACKS, SIZES, LINES, RABT_DAYS, sizesFor, pageOrder, allEnds, nextEnd, dayWork, minutes, runs, pageLabel } from './engine.js'
-  import { newPlan } from './plan.js'
+  import { newPlan, juzOfPlan, juzHeld, giveUp, suggestJuz, together } from './plan.js'
   import { time, span } from './format.js'
   import { buzz } from './wake.js'
   import Forecast from './Forecast.svelte'
 
-  let { onstart, onrestore, onread } = $props()
+  // `other`: the masaar they already have, when this adds a second one.
+  let { other = null, onstart, onrestore, onread, oncancel } = $props()
 
   const LAST = 3
   const JUZ = Array.from({ length: 30 }, (_, i) => i + 1)
@@ -19,14 +20,26 @@
     { name: 'Only Juz ’Amma', from: 30, to: 30 },
   ]
 
-  let step = $state(0)
-  let reached = $state(0) // the furthest screen seen
+  // A second masaar is always the other track, so it starts on the juz. These
+  // are fixed for as long as this screen is up.
+  const mine = untrack(() => other)
+  const second = mine && Object.keys(TRACKS).find(t => t !== mine.track)
+  const first = second ? 1 : 0
+  const offer = mine ? suggestJuz(mine) : { from: 1, to: 30 }
+  const taken = mine ? juzHeld(mine).begun : [] // begun there, so not on offer here
+  const theirs = mine ? juzOfPlan(mine) : []
+  const otherName = mine && TRACKS[mine.track].name
+  const covers = (a, b) => j => j >= Math.min(a, b) && j <= Math.max(a, b)
+  const presets = PRESETS.filter(p => !taken.some(covers(p.from, p.to)))
+
+  let step = $state(first)
+  let reached = $state(first) // the furthest screen seen
   let forward = $state(true)
-  let track = $state(null)
-  let from = $state(1)
-  let to = $state(30)
+  let track = $state(second)
+  let from = $state(offer.from)
+  let to = $state(offer.to)
   let picking = $state(false) // the start is chosen, the finish is not
-  let size = $state(null)
+  let size = $state(second && TRACKS[second].sizes[0]) // two at once: suggest the lightest
   let main
 
   const hifz = $derived(track !== 'murajaah')
@@ -37,8 +50,16 @@
   const times = $derived(ends.map((_, i) => minutes(dayWork(ends, i + 1), reps)))
   const fullest = $derived(Math.max(...times))
   const count = $derived(Math.abs(to - from) + 1)
-  const inRange = j => j >= Math.min(from, to) && j <= Math.max(from, to)
+  const inRange = $derived(covers(from, to))
   const range = $derived(from === to ? `Juz ${from}` : `Juz ${from} to ${to}`)
+
+  const juzText = (a, b) => (a === b ? `juz ${a}` : `juz ${a} to ${b}`)
+  // The first masaar as it will be: juz it has not reached can move to this one.
+  const kept = $derived(other && giveUp(other, from, to))
+  const moved = $derived(kept && kept.to !== other.to)
+  // Juz the first one gives up that this one doesn't take.
+  const dropped = $derived(kept ? theirs.filter(j => !inRange(j) && !covers(kept.from, kept.to)(j)) : [])
+  const both = $derived(other && together(kept, newPlan({ track, from, to, size: pace })))
 
   const finish = $derived.by(() => {
     const d = new Date()
@@ -84,9 +105,9 @@
   }
   function tap(j) {
     buzz()
-    if (picking) to = j
-    else from = to = j
-    picking = !picking
+    // A stretch can't run over juz the other masaar has begun: start again here.
+    if (picking && !taken.some(covers(from, j))) { to = j; picking = false }
+    else { from = to = j; picking = true }
   }
   function preset(p) { buzz(); from = p.from; to = p.to; picking = false }
 
@@ -94,12 +115,17 @@
     removeEventListener('popstate', back)
     history.go(-step)
     buzz(true)
-    onstart(newPlan({ track, from, to, size: pace }))
+    onstart(newPlan({ track, from, to, size: pace }), kept)
   }
-  function back(e) { show(Math.min(e.state?.setup ?? 0, track ? LAST : 0)) }
+  function back(e) {
+    const n = e.state?.setup ?? 0
+    if (n < first) oncancel()
+    else show(Math.min(n, track ? LAST : 0))
+  }
 
   onMount(() => {
     if (history.state?.setup) history.replaceState(null, '')
+    if (second) history.pushState({ setup: 1 }, '') // so back closes this
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
   })
@@ -110,7 +136,7 @@
     <ol style="--done:{step / LAST}">
       {#each stops as s, i}
         <li class:past={i < step} class:now={i === step}>
-          <button disabled={i > reached || i === step} aria-current={i === step ? 'step' : undefined} onclick={() => go(i)}>
+          <button disabled={i > reached || i === step || i < first} aria-current={i === step ? 'step' : undefined} onclick={() => go(i)}>
             <span class="stop" aria-hidden="true"></span>
             <span class="answer">{s.answer || s.name}</span>
           </button>
@@ -149,22 +175,27 @@
 
       {:else if step === 1}
         <header>
+          {#if other}<p class="with">Alongside your {otherName}</p>{/if}
           <h1 tabindex="-1">{hifz ? 'What will you memorise?' : 'What have you memorised?'}</h1>
           <p class="lead" aria-live="polite">{picking ? `Starting at juz ${from}. Now tap where you finish.` : 'Tap the juz you start with, then the one you finish with.'}</p>
         </header>
-        <div class="presets">
-          {#each PRESETS as p}<button aria-pressed={from === p.from && to === p.to && !picking} onclick={() => preset(p)}>{p.name}</button>{/each}
-        </div>
+        {#if presets.length}<div class="presets">
+          {#each presets as p}<button aria-pressed={from === p.from && to === p.to && !picking} onclick={() => preset(p)}>{p.name}</button>{/each}
+        </div>{/if}
         <div class="juz" role="group" aria-label="Juz">
           {#each JUZ as j}
-            <button class:in={inRange(j)} class:edge={j === from || j === to} class:picking={picking && j === from}
+            <button disabled={taken.includes(j)} class:theirs={theirs.includes(j)} class:in={inRange(j)} class:edge={j === from || j === to} class:picking={picking && j === from}
               style="--i:{Math.abs(j - from)}" aria-pressed={inRange(j)}
-              aria-label="Juz {j}{j === from ? ', start' : ''}{j === to && !picking ? ', finish' : ''}" onclick={() => tap(j)}>
+              aria-label="Juz {j}{j === from ? ', start' : ''}{j === to && !picking ? ', finish' : ''}{taken.includes(j) ? `, begun in your ${otherName}` : theirs.includes(j) ? `, planned in your ${otherName}` : ''}" onclick={() => tap(j)}>
               <b>{j}</b>
               {#if j === from}<small>Start</small>{:else if j === to}<small>Finish</small>{/if}
             </button>
           {/each}
         </div>
+        {#if other}
+          <p class="note legend"><i></i>In your {otherName}. Juz it has begun stay there.</p>
+          {#if moved}<p class="moved" aria-live="polite">Your {otherName} hasn’t reached some of these yet, so they move here. It will now cover {juzText(kept.from, kept.to)} instead of {juzText(other.from, other.to)}.{dropped.length ? ` ${juzText(dropped[0], dropped.at(-1)).replace('j', 'J')} will be in neither.` : ''}</p>{/if}
+        {/if}
 
       {:else if step === 2}
         <header>
@@ -187,12 +218,23 @@
             <div><dt>Day 1</dt><dd>{time(times[0])}</dd></div>
             <div><dt>Fullest day</dt><dd>{time(fullest)}</dd></div>
           </dl>
+          {#if both}
+            <div class="both">
+              <p>With your {otherName}</p>
+              <dl>
+                <div><dt>First day</dt><dd>{time(both.first)}</dd></div>
+                <div><dt>Fullest day</dt><dd>{time(both.fullest)}</dd></div>
+              </dl>
+              {#if both.fullest > 240}<p class="note">That is a lot for one day. {pace === sizes[0].id ? `Make sure you have time for both, or choose a smaller portion for your ${otherName} in its settings.` : 'A smaller portion keeps both steady.'}</p>{/if}
+            </div>
+          {/if}
         </div>
 
       {:else}
         <header>
           <h1 tabindex="-1">Your masaar is ready</h1>
-          <p class="lead">{TRACKS[track].name}, {range}, {SIZES.find(s => s.id === pace).label.toLowerCase()} a day.</p>
+          <p class="lead">{TRACKS[track].name}, {range}, {SIZES.find(s => s.id === pace).label.toLowerCase()} a day.{#if both}{' '}With your {otherName}, days take from about {time(both.first)} to {time(both.fullest)}.{/if}</p>
+          {#if moved}<p class="moved">Your {otherName} will now cover {juzText(kept.from, kept.to)}.</p>{/if}
         </header>
         <div class="ring" role="img" aria-label="{count} of 30 juz over {ends.length} days">
           <svg viewBox="-100 -100 200 200">
@@ -217,6 +259,7 @@
 
   {#if step > 0}
     <div class="act">
+      {#if other && step === first}<button class="cancel" onclick={() => history.back()}>Not now</button>{/if}
       <button class="btn" onclick={step === LAST ? begin : next}>
         {step === 1 ? `Continue with ${count === 30 ? 'all 30' : count} juz` : step === 2 ? 'See my masaar' : 'Begin, bismillah'}
       </button>
@@ -275,6 +318,13 @@
   .juz .edge b { font-weight: 500; }
   .juz .picking { box-shadow: 0 0 0 4px var(--accent-soft); }
 
+  .juz .theirs:not(.in) { background: repeating-linear-gradient(135deg, var(--paper-sunken) 0 5px, transparent 5px 9px); }
+  .juz button:disabled { color: var(--ink-3); background: var(--paper-sunken); cursor: default; }
+  .legend { display: flex; align-items: center; gap: .5rem; margin-top: .9rem; }
+  .legend i { flex: none; width: 16px; height: 16px; border: 1px solid var(--line); border-radius: 4px; background: repeating-linear-gradient(135deg, var(--line) 0 3px, transparent 3px 6px); }
+  .moved { margin-top: .9rem; padding: .8rem 1rem; border-radius: var(--radius); background: #F1E3C6; color: #5F4310; font-size: var(--t-s); }
+  .with { color: var(--accent-deep); font-weight: 500; margin-bottom: .35rem; }
+
   /* 3. Pace */
   .sheets { display: flex; justify-content: center; gap: .6rem; margin-bottom: 1.25rem; }
   .sheet-page { flex: 0 1 84px; padding: .6rem .55rem; display: grid; gap: 4px; background: var(--paper-raised); border: 1px solid var(--line-strong); border-radius: 6px; }
@@ -287,6 +337,11 @@
   dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
   dt { font-size: var(--t-s); color: var(--ink-2); }
   dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .both { margin-top: 1.25rem; padding: 1rem; border-radius: var(--radius); background: var(--paper-sunken); }
+  .both > p:first-child { font-weight: 500; }
+  .both dl { margin-top: .5rem; }
+  .both > .note { margin-top: .75rem; }
 
   /* 4. The whole path */
   .ring { display: grid; place-items: center; margin: 0 auto 1.75rem; width: min(56vw, 220px); }
@@ -309,6 +364,8 @@
 
   /* Leaves room for the Maqsid apps button beside it. */
   .act { position: sticky; bottom: 0; z-index: 2; margin: 0 -1.25rem; padding: .75rem 5.5rem calc(1rem + env(safe-area-inset-bottom)) 1.25rem; background: var(--paper); border-top: 1px solid var(--line); }
+  .act { display: flex; gap: .6rem; }
+  .cancel { flex: none; min-height: 52px; padding: 0 .75rem; background: none; border: 0; color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
   @keyframes tick { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>

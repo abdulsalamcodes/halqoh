@@ -2,8 +2,9 @@
 //
 // The text is quran-uthmani.txt, a verbatim copy from the Tanzil Project
 // (https://tanzil.net, CC BY 3.0). It must never be edited: the tests check it.
-// Only its page breaks follow the Madani mushaf, not the lines within a page.
+// Its page and line breaks follow the Madani mushaf (mushaf-lines.js).
 import { SURAHS, PAGE_STARTS, JUZ_PAGES, PAGES } from './quran.js'
+import { PAGE_LINES } from './mushaf-lines.js'
 
 const LINES = 15
 const OFFSETS = SURAHS.reduce((o, s) => [...o, o.at(-1) + s[1]], [0])
@@ -46,31 +47,80 @@ export const juzOf = page => JUZ_PAGES.findLastIndex(p => p <= page) + 1
 /** Positions of the ayahs on a page. */
 export const onPage = page => Array.from({ length: FIRST[page] - FIRST[page - 1] }, (_, n) => FIRST[page - 1] + n)
 
+const LETTER = /[\u0621-\u064A\u0671]/
+/** An ayah's words. Marks that stand alone stay with the word they belong to. */
+function wordsOf(text) {
+  const words = []
+  let before = ''
+  for (const w of text.split(' ')) {
+    if (LETTER.test(w)) { words.push(before + w); before = '' }
+    else if (words.length) words[words.length - 1] += ' ' + w
+    else before += w + ' '
+  }
+  return words
+}
+
 /**
- * The ayahs to offer for a portion, and which of them it most likely covers.
- * Whole pages are exact. Part of a page is an estimate from the length of the
- * text, so the person can correct it.
+ * A page as it is printed, line by line: { surah } for a title, { basmalah },
+ * or { parts, centred }, where each part is the piece of one ayah on that line
+ * and `end` says its number follows.
+ */
+export function pageLines(page, ayahs) {
+  const left = onPage(page).map(i => ({ a: ayahs[i], words: wordsOf(ayahs[i].text) }))
+  // A title can be the last line of a page, with its surah over the page.
+  const next = () => left[0]?.a ?? ayahs[FIRST[page]]
+  return PAGE_LINES[page - 1].split(' ').map(entry => {
+    if (entry === 'h') return { surah: next().surah }
+    if (entry === 'b') return { basmalah: next().basmalah }
+    const parts = []
+    for (let room = parseInt(entry); room > 0;) {
+      const { a, words } = left[0]
+      const some = words.splice(0, room)
+      room -= some.length
+      const end = !words.length && room > 0
+      if (end) { room--; left.shift() }
+      parts.push({ i: a.i, ayah: a.ayah, text: some.join(' '), end })
+    }
+    return { parts, centred: entry.endsWith('c') }
+  })
+}
+
+/** Where each ayah of a page begins and ends, in lines from the top (0 to 15). */
+function ayahLines(page, ayahs) {
+  const lines = pageLines(page, ayahs)
+  const spans = new Map()
+  lines.forEach(({ parts }, n) => {
+    if (!parts) return
+    const all = parts.reduce((sum, p) => sum + p.text.length + 1, 0)
+    let at = 0
+    for (const p of parts) {
+      const from = n + at / all
+      at += p.text.length + 1
+      spans.set(p.i, [spans.get(p.i)?.[0] ?? from, n + at / all])
+    }
+  })
+  // The first two pages have only 8 lines.
+  return onPage(page).map(i => spans.get(i).map(x => (x * LINES) / lines.length))
+}
+
+/**
+ * The ayahs to offer for a portion, and which of them it covers. Whole pages are
+ * exact. Part of a page takes the ayahs that fall mostly within its lines, which
+ * the person can change.
  */
 export function portionAyahs(portion, ayahs) {
   const list = [], inside = []
   for (const r of portion) {
     for (let p = r.from; p <= r.to; p++) {
       const top = p === r.from ? r.top : 0, bottom = p === r.to ? r.bottom : LINES
-      const here = onPage(p).map(i => ayahs[i])
-      const heads = here.filter(a => a.ayah === 1).length
-      const perLine = here.reduce((n, a) => n + a.text.length, 0) / Math.max(1, LINES - 2 * heads)
-      let line = 0
-      const spans = here.map(a => {
-        if (a.ayah === 1) line += 2
-        const from = line
-        return [from, line += a.text.length / perLine]
-      })
+      const here = onPage(p)
+      const spans = ayahLines(p, ayahs)
       let hit = here.map((_, n) => { const mid = (spans[n][0] + spans[n][1]) / 2; return mid >= top && mid < bottom })
       if (!hit.some(Boolean)) {
         const n = spans.findIndex(s => s[1] > (top + bottom) / 2)
         hit = hit.map((_, k) => k === (n < 0 ? hit.length - 1 : n))
       }
-      here.forEach((a, n) => { list.push(a.i); inside.push(hit[n]) })
+      here.forEach((i, n) => { list.push(i); inside.push(hit[n]) })
     }
   }
   return { list, from: inside.indexOf(true), to: inside.lastIndexOf(true), exact: portion.every(r => r.top === 0 && r.bottom === LINES) }
@@ -117,7 +167,10 @@ export function readerState(raw) {
     group: GROUPS.includes(r.group) ? r.group : 1,
     reps: REPEATS.includes(r.reps) ? r.reps : 10,
     join: r.join !== false,
-    portion: drill(r.portion),
+    view: r.view === 'flow' ? 'flow' : 'mushaf',
+    // One place for each masaar. The first version had a single 'portion'.
+    hifz: drill(r.hifz ?? r.portion),
+    murajaah: drill(r.murajaah ?? r.portion),
     free: drill(r.free),
   }
 }

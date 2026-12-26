@@ -101,8 +101,10 @@ The Quran reader and the ayah-by-ayah counter are in `Reader.svelte` and `mushaf
 - **Muraja'ah:** from day 33, the oldest six portions leave rabt every six days (6, 12, 18…). Everything
   that has left is revised once in every six days, one sixth a day.
 - A day only moves on when all its parts are done, so missed days pause the plan.
-- Page and line references are for the 604-page, 15-line Madani mushaf (`quran.js`). The reader's pages begin
-  and end in the same places, but its lines differ from the print.
+- A person can run one hifdh masaar and one muraja'ah masaar at once. Each keeps its own days and pace, no juz is
+  in both, and either can be paused. `plan.js` holds this and turns older single-plan saves into the new form.
+- Page and line references are for the 604-page, 15-line Madani mushaf (`quran.js`). The reader breaks
+  its lines where the 1405H print does (`mushaf-lines.js`, word counts only), or shows larger, flowing text.
 - Progress is in `localStorage`, with a backup file people can save and restore.
 
 ## Add an app

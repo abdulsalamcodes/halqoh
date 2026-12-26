@@ -109,12 +109,15 @@ test('a finished plan keeps going, and its backup restores exactly', () => {
   }
   assert.equal(p.days.length, 60)
   assert.equal(P.read(p, new Date(2026, 5, 1)).work.fresh, null)
-  assert.deepEqual(P.fromFile(P.toFile(p)), p)
+  const book = P.newBook(p)
+  assert.deepEqual(P.fromFile(P.toFile(book)), book)
+  assert.equal(P.suggestJuz(p, new Date(2026, 5, 1)).from, 1)
 })
 
 test('bad backups are refused', () => {
-  const p = P.newPlan({ track: 'hifz', from: 1, to: 30, size: 'page' })
+  const p = { v: 1, weak: [], ...P.newPlan({ track: 'hifz', from: 1, to: 30, size: 'page' }) }
   const file = plan => JSON.stringify({ kind: 'maqsid-tikrar', plan })
+  assert.ok(P.fromFile(file(p)), 'the same file without a fault is accepted')
   for (const t of ['', '{}', 'null', JSON.stringify(p), file({ ...p, track: 'toString' }), file({ ...p, from: 0 }),
     file({ ...p, ends: [15, 10], days: ['2026-01-01', '2026-01-02'] }), file({ ...p, ends: [], days: ['2026-01-01'] }),
     file({ ...p, days: ['<b>'], ends: [15] })]) assert.equal(P.fromFile(t), null, t)
@@ -128,4 +131,78 @@ test('muraja’ah offers 1 to 4 pages a day, and keeps a plan’s older size', (
   assert.equal(E.allEnds([], 'three', total).length, 202)
   assert.equal(E.allEnds([], 'four', total).length, 151)
   for (const t of Object.values(E.TRACKS)) assert.ok(t.sizes.includes(t.size))
+})
+
+const plan = (track, from, to, size = 'page') => P.newPlan({ track, from, to, size })
+/** A plan with n days finished, the last on the nth of January. */
+function after(n, p) {
+  for (let i = 1; i <= n; i++) p = P.finishDay({ ...p, today: { perfected: true, count: 40, rabt: true, review: true } }, new Date(2026, 0, i, 12))
+  return p
+}
+const later = new Date(2026, 6, 1, 12)
+
+test('a version 1 plan, saved or in a backup, becomes a book with nothing lost', () => {
+  const { paused, ...old } = after(40, plan('hifz', 1, 30))
+  old.today = { perfected: true, count: 17, rabt: true, review: false }
+  const book = P.check({ v: 1, ...old, weak: [9, 3], backup: 35 })
+  assert.deepEqual(book, { v: 2, plans: [{ ...old, paused: false }], weak: [3, 9], backup: 35 })
+  assert.equal(P.dayCount(book), 40)
+  assert.deepEqual(P.fromFile(JSON.stringify({ kind: 'maqsid-tikrar', plan: { v: 1, ...old, weak: [9, 3], backup: 35 } })), book)
+  assert.deepEqual(P.check(JSON.parse(JSON.stringify(book))), book)
+})
+
+test('two masaar move on separately, and a shared day counts once', () => {
+  let book = P.withPlan(P.newBook(plan('murajaah', 1, 10)), after(3, plan('hifz', 11, 30)))
+  assert.deepEqual(book.plans.map(p => p.track), ['hifz', 'murajaah'])
+  book = P.withPlan(book, after(5, book.plans[1]))
+  assert.deepEqual(book.plans.map(p => P.read(p, later).day), [4, 6])
+  assert.equal(P.dayCount(book), 5)
+  assert.deepEqual(P.fromFile(P.toFile(book)), book)
+})
+
+test('a book never holds the same track or the same juz twice', () => {
+  const book = (...plans) => P.check({ v: 2, plans, weak: [], backup: 0 })
+  assert.ok(book(plan('hifz', 30, 11), plan('murajaah', 1, 10)))
+  assert.equal(book(plan('hifz', 1, 5), plan('hifz', 6, 9)), null)
+  assert.equal(book(plan('hifz', 1, 5), plan('murajaah', 5, 9)), null)
+  assert.equal(book(), null)
+})
+
+test('a second masaar is offered the juz the first leaves free', () => {
+  const of = (...a) => P.suggestJuz(plan('hifz', ...a), later)
+  assert.deepEqual(of(11, 30), { from: 1, to: 10 })
+  assert.deepEqual(of(30, 26), { from: 1, to: 25 })
+  assert.deepEqual(of(5, 10), { from: 11, to: 30 })
+  assert.deepEqual(of(1, 30), { from: 30, to: 30 }, 'the last one it has not reached')
+  assert.deepEqual(of(30, 1), { from: 1, to: 1 })
+  assert.equal(P.suggestJuz(after(151, plan('murajaah', 1, 30, 'four')), later), null)
+})
+
+test('juz already begun stay, and those ahead can move, keeping all progress', () => {
+  for (const [from, to] of [[1, 30], [30, 1]]) {
+    const p = after(25, plan('hifz', from, to))
+    const { begun, ahead } = P.juzHeld(p, later)
+    assert.equal(begun.length + ahead.length, 30)
+    assert.deepEqual(begun, from === 1 ? [1, 2] : [30, 29])
+    const less = P.giveUp(p, ahead.at(-3), ahead.at(-1))
+    assert.equal(less.to, ahead.at(-4))
+    assert.deepEqual(P.read(less, later).work, P.read(p, later).work, 'today does not change')
+    assert.ok(P.check({ v: 2, plans: [less, plan('murajaah', ahead.at(-3), ahead.at(-1))], weak: [], backup: 0 }))
+    assert.equal(P.giveUp(p, 31, 31), p)
+  }
+})
+
+test('the combined time is the sum of both days', () => {
+  const a = plan('hifz', 11, 30, 'third'), b = plan('murajaah', 1, 10)
+  const one = (p, n) => E.minutes(E.dayWork(P.read(p, later).ends, n), P.read(p, later).reps)
+  const t = P.together(a, b, later)
+  assert.equal(t.first, one(a, 1) + one(b, 1))
+  assert.ok(t.fullest >= Math.max(...[1, 50, 100, 200].map(n => one(a, n) + one(b, n))))
+})
+
+test('removing one masaar keeps the other going', () => {
+  const book = { ...P.withPlan(P.newBook(after(9, plan('hifz', 11, 30))), { ...after(4, plan('murajaah', 1, 10)), paused: true }), backup: 9 }
+  const rest = P.without(book, 'hifz')
+  assert.deepEqual(rest.plans.map(p => [p.track, p.paused, p.days.length]), [['murajaah', false, 4]])
+  assert.equal(rest.backup, 4)
 })

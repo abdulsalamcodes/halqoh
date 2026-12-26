@@ -98,6 +98,12 @@ export function minutes(work, reps) {
   return (pagesOf(work.fresh) * reps + pagesOf(work.rabt) + pagesOf(work.review)) * MIN_PER_PAGE
 }
 
+/** Rough minutes still to recite today. */
+export function minutesLeft(work, reps, today) {
+  return (pagesOf(work.fresh) * Math.max(0, reps - today.count)
+    + (today.rabt ? 0 : pagesOf(work.rabt)) + (today.review ? 0 : pagesOf(work.review))) * MIN_PER_PAGE
+}
+
 /** A range as runs of mushaf pages: [{ from, to, top, bottom }] with lines 0–15. */
 export function runs(range, order) {
   if (!range) return []

@@ -8,9 +8,10 @@
   import { dialog } from './dialog.js'
   import { stayAwake, buzz } from './wake.js'
   import { SURAHS, JUZ_PAGES, PAGES } from './quran.js'
-  import { parse, onPage, pageOf, surahPage, juzOf, portionAyahs, drillSteps, readerState, READER_KEY, GROUPS, REPEATS, TEXT_SIZES } from './mushaf.js'
+  import { fit } from './fit.js'
+  import { parse, onPage, pageLines, pageOf, surahPage, juzOf, portionAyahs, drillSteps, readerState, READER_KEY, GROUPS, REPEATS, TEXT_SIZES } from './mushaf.js'
 
-  let { mode: firstMode = 'read', pages = null, portion = null, title = '', reps = 0, count = 0, oncount, onperfect, onclose } = $props()
+  let { mode: firstMode = 'read', pages = null, portion = null, masaar = 'hifz', title = '', reps = 0, count = 0, oncount, onperfect, onclose } = $props()
 
   const load = () => { try { return readerState(JSON.parse(localStorage.getItem(READER_KEY))) } catch { return readerState() } }
   let saved = $state.raw(load())
@@ -44,6 +45,7 @@
   onMount(() => { open(); return stayAwake() })
 
   const here = $derived(ayahs ? onPage(page).map(i => ayahs[i]) : [])
+  const printed = $derived(ayahs && saved.view === 'mushaf' ? pageLines(page, ayahs) : null)
   const span = $derived(pages ?? null)
   const at = $derived(span ? span.indexOf(page) : page - 1)
   const total = $derived(span ? span.length : PAGES)
@@ -74,7 +76,7 @@
   }
 
   // ── Ayah by ayah ───────────────────────────────────────────────────────
-  const slot = $derived(portion ? 'portion' : 'free')
+  const slot = $derived(portion ? masaar : 'free')
   let set = $state.raw(null) // the ayahs on offer: { key, list, from, to, exact }
   const drill = $derived(set && saved[slot]?.key === set.key ? saved[slot] : null)
   const chosen = $derived(drill ? set.list.slice(drill.from, drill.to + 1) : [])
@@ -152,12 +154,21 @@
   }
 
   const name = i => { const a = ayahs[i]; return `${SURAHS[a.surah - 1][0]} ${a.ayah}` }
+  /** The number first, so a narrow box can't cut it off, then the surah if several are on offer. */
+  const short = i => (ayahs[set.list[0]].surah === ayahs[set.list.at(-1)].surah ? ayahs[i].ayah : `${ayahs[i].ayah} · ${SURAHS[ayahs[i].surah - 1][0]}`)
   const between = (first, last) => {
     const a = ayahs[first], b = ayahs[last]
     if (a.i === b.i) return `Ayah ${a.ayah}`
     return a.surah === b.surah ? `Ayahs ${a.ayah}–${b.ayah}` : `${name(a.i)} – ${name(b.i)}`
   }
   const arabic = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d])
+  // A line's words with the gaps between them, so each gap can be stretched. A
+  // pause mark keeps close to its word.
+  const bits = text => text.split(/( (?![\u06D6-\u06DC\u06E9]))/)
+
+  /** The same words, with each pause mark kept on its word's line. */
+  const held = text => text.replace(/ (?=[\u06D6-\u06DC\u06E9])/g, '\u00A0')
+
   const surahsHere = $derived([...new Set(here.map(a => SURAHS[a.surah - 1][0]))].join(', '))
 </script>
 
@@ -178,27 +189,36 @@
   {#if panel && ayahs}
     <div class="panel">
       {#if mode === 'drill' && drill}
-        <div class="two">
-          <label>From <select value={drill.from} onchange={e => range({ from: +e.target.value })}>{#each set.list as i, n}<option value={n}>{name(i)}</option>{/each}</select></label>
-          <label>To <select value={drill.to} onchange={e => range({ to: +e.target.value })}>{#each set.list as i, n}<option value={n}>{name(i)}</option>{/each}</select></label>
-          <label>Ayahs at a time <select value={saved.group} onchange={e => choose({ group: +e.target.value })}>{#each GROUPS as g}<option value={g}>{g}</option>{/each}</select></label>
-          <label>Repeat each <select value={saved.reps} onchange={e => choose({ reps: +e.target.value })}>{#each REPEATS as r}<option value={r}>{r} times</option>{/each}</select></label>
+        <div class="row">
+          <span class="name">Ayahs</span>
+          <span class="pick"><select aria-label="First ayah" value={drill.from} onchange={e => range({ from: +e.target.value })}>{#each set.list as i, n}<option value={n}>{short(i)}</option>{/each}</select></span>
+          <span class="note">to</span>
+          <span class="pick"><select aria-label="Last ayah" value={drill.to} onchange={e => range({ to: +e.target.value })}>{#each set.list as i, n}<option value={n}>{short(i)}</option>{/each}</select></span>
         </div>
-        <label class="check"><input type="checkbox" checked={saved.join} onchange={e => choose({ join: e.target.checked })} /> Join each new part to the ones before it</label>
-        {#if !set.exact}<p class="note">Your portion is part of a page, so these ayahs are an estimate. Set them to match your muṣḥaf.</p>{/if}
+        {@render choices('At a time', 'Ayahs at a time', GROUPS.map(g => [g, g]), saved.group, group => choose({ group }))}
+        {@render choices('Repeat', 'Times to repeat each', REPEATS.map(r => [r, `${r}×`]), saved.reps, reps => choose({ reps }))}
+        <label class="row"><span class="name wide">Join each new part to the ones before it</span>
+          <input type="checkbox" role="switch" checked={saved.join} onchange={e => choose({ join: e.target.checked })} /></label>
+        {#if !set.exact}<p class="note">Your portion is part of a page: these are the ayahs mostly on its lines. Change them if your teacher sets others.</p>{/if}
       {:else}
-        <div class="two">
-          <label>Surah <select value={here[0].surah} onchange={e => { show(surahPage(+e.target.value)); panel = false }}>{#each SURAHS as s, n}<option value={n + 1}>{n + 1}. {s[0]}</option>{/each}</select></label>
-          <label>Juz <select value={juzOf(page)} onchange={e => { show(JUZ_PAGES[e.target.value - 1]); panel = false }}>{#each JUZ_PAGES as _, n}<option value={n + 1}>Juz {n + 1}</option>{/each}</select></label>
-          <label>Page <input type="number" inputmode="numeric" min="1" max={PAGES} value={page} onchange={e => { const p = Math.round(+e.target.value); if (p >= 1 && p <= PAGES) { show(p); panel = false } else e.target.value = page }} /></label>
+        <label class="row"><span class="name">Surah</span>
+          <span class="pick"><select value={here[0].surah} onchange={e => { show(surahPage(+e.target.value)); panel = false }}>{#each SURAHS as s, n}<option value={n + 1}>{n + 1}. {s[0]}</option>{/each}</select></span></label>
+        <div class="row">
+          <label class="half"><span class="name">Juz</span>
+            <span class="pick"><select value={juzOf(page)} onchange={e => { show(JUZ_PAGES[e.target.value - 1]); panel = false }}>{#each JUZ_PAGES as _, n}<option value={n + 1}>{n + 1}</option>{/each}</select></span></label>
+          <label class="half"><span class="page-name">Page</span>
+            <input type="number" inputmode="numeric" min="1" max={PAGES} value={page} onchange={e => { const p = Math.round(+e.target.value); if (p >= 1 && p <= PAGES) { show(p); panel = false } else e.target.value = page }} /></label>
         </div>
-        <p class="note source">Quran text: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a>, unchanged. Pages begin and end as in the Madani muṣḥaf; the lines within them differ.</p>
       {/if}
-      <div class="size">
-        <span>Text size</span>
-        <button class="round" aria-label="Smaller text" disabled={saved.text === 0} onclick={() => save({ text: saved.text - 1 })}>−</button>
-        <button class="round" aria-label="Larger text" disabled={saved.text === TEXT_SIZES.length - 1} onclick={() => save({ text: saved.text + 1 })}>+</button>
-      </div>
+      {@render choices('Layout', 'Page layout', [['mushaf', 'Muṣḥaf'], ['flow', 'Larger text']], saved.view, view => save({ view }))}
+      {#if saved.view === 'flow'}
+        <div class="row size">
+          <span class="name wide">Text size</span>
+          <button aria-label="Smaller text" disabled={saved.text === 0} onclick={() => save({ text: saved.text - 1 })}>−</button>
+          <button aria-label="Larger text size" disabled={saved.text === TEXT_SIZES.length - 1} onclick={() => save({ text: saved.text + 1 })}>+</button>
+        </div>
+      {/if}
+      {#if mode !== 'drill'}<p class="note source">Quran text: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a>, unchanged. Pages and lines follow the Madani muṣḥaf, 1405H print.</p>{/if}
     </div>
   {/if}
 
@@ -208,6 +228,16 @@
       <div class="wait"><p>The Quran text did not load. Check your connection and try again.</p><button class="btn" onclick={open}>Try again</button></div>
     {:else if !ayahs}
       <p class="wait note">Opening…</p>
+    {:else if printed}
+      {#key page}
+        <div class="page printed" lang="ar" dir="rtl" class:hidden class:focus={active} use:fit>
+          {#each printed as l}
+            {#if l.surah}<h2><span>سورة {arabic(l.surah)}</span><b lang="en" dir="ltr">{SURAHS[l.surah - 1][0]}</b></h2>
+            {:else if l.basmalah}<p class="line centred"><span>{l.basmalah}</span></p>
+            {:else}<p class="line" class:centred={l.centred}><span>{#each l.parts as a, n}{#if n}<span class="gap">{' '}</span>{/if}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions --><span class="ayah" class:on={active?.has(a.i)} class:peek={peek === a.i} onclick={() => { if (hidden) peek = peek === a.i ? -1 : a.i }}><span class="words">{#each bits(a.text) as b}{#if b === ' '}<span class="gap">{b}</span>{:else}{b}{/if}{/each}</span>{#if a.end}{#if a.text}<span class="gap">{' '}</span>{/if}<span class="end">{'\u06DD' + arabic(a.ayah)}</span>{/if}</span>{/each}</span></p>{/if}
+          {/each}
+        </div>
+      {/key}
     {:else}
       <div class="page" lang="ar" dir="rtl" class:hidden class:focus={active} style="font-size:{TEXT_SIZES[saved.text]}px">
         {#each here as a (a.i)}
@@ -216,7 +246,7 @@
             {#if a.basmalah}<p class="basmalah">{a.basmalah}</p>{/if}
           {/if}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <span class="ayah" class:on={active?.has(a.i)} class:peek={peek === a.i} onclick={() => { if (hidden) peek = peek === a.i ? -1 : a.i }}><span class="words">{a.text}</span>{'\u00A0'}<span class="end">{'\u06DD' + arabic(a.ayah)}</span></span>{' '}
+          <span class="ayah" class:on={active?.has(a.i)} class:peek={peek === a.i} onclick={() => { if (hidden) peek = peek === a.i ? -1 : a.i }}><span class="words">{held(a.text)}</span>{'\u00A0'}<span class="end">{'\u06DD' + arabic(a.ayah)}</span></span>{' '}
         {/each}
       </div>
     {/if}
@@ -246,18 +276,29 @@
       {@render strip(tapDrill, undoDrill, drill.count, saved.reps, (step.join ? 'Join: ' : '') + between(chosen[step.from], chosen[step.to]), `Step ${drill.step + 1} of ${steps.length}`, !drill.count && !drill.step)}
     {:else if mode === 'count'}
       {#if count >= reps}<footer><button class="btn" onclick={onclose}>All {reps} done, alhamdulillah</button></footer>
-      {:else}{@render strip(tapCount, () => oncount(count - 1), count, reps, partial ? between(portionPart[0], portionPart.at(-1)) : 'Whole portion', 'Tap after each recitation', !count)}{/if}
+      {:else}{@render strip(tapCount, () => oncount(count - 1), count, reps, partial ? between(portionPart[0], portionPart.at(-1)) : 'Whole portion', 'Today', !count)}{/if}
     {/if}
   {/if}
 </div>
 
+<!-- One of a few: native radio buttons, drawn as a single bar. -->
+{#snippet choices(name, label, options, value, onpick)}
+  <div class="row">
+    <span class="name" aria-hidden="true">{name}</span>
+    <div class="seg" role="radiogroup" aria-label={label}>
+      {#each options as [v, text] (v)}<label><input type="radio" name={label} value={v} checked={v === value} onchange={() => onpick(v)} /><span>{text}</span></label>{/each}
+    </div>
+  </div>
+{/snippet}
+
 {#snippet strip(ontap, onundo, n, of, label, note, first)}
   <div class="strip">
-    <div class="bar"><i style="width:{(n / of) * 100}%"></i></div>
     <button class="undo" aria-label="Undo one" disabled={first} onclick={onundo}><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" /></svg></button>
     <button class="tap" onclick={ontap} aria-label="Count one repetition of {label}. {n} of {of} done">
-      <span class="what"><b>{label}</b><span class="note">{note}</span></span>
+      <span class="what"><b>{label}</b><span class="note">{first ? 'Recite, then tap' : note}</span></span>
       <span class="n"><b>{n}</b> of {of}</span>
+      <span class="beads" class:many={of > 20} aria-hidden="true">{#each Array(of) as _, i}<i class:on={i < n} class:next={i === n}></i>{/each}</span>
+      <span class="plus" aria-hidden="true">+1</span>
     </button>
   </div>
 {/snippet}
@@ -273,28 +314,63 @@
   .round[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
   .round:disabled { opacity: .4; }
 
-  .panel { padding: .25rem 1rem 1rem; display: grid; gap: .75rem; border-bottom: 1px solid var(--line-strong); max-height: 55dvh; overflow-y: auto; }
+  .panel { padding: 0 1rem .6rem; border-bottom: 1px solid var(--line-strong); max-height: 55dvh; overflow-y: auto; }
+  .panel > .note { padding: .35rem 0; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-  .panel label { font-size: var(--t-s); color: var(--ink-2); min-width: 0; }
-  .panel .two label { display: grid; gap: .25rem; }
-  .panel select, .panel input[type='number'] { width: 100%; min-height: 44px; padding: 0 .6rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper-raised); color: var(--ink); font-size: 1rem; }
-  .check { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
-  .check input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
-  .size { display: flex; align-items: center; gap: .5rem; font-size: var(--t-s); color: var(--ink-2); }
-  .size span { flex: 1; }
-  .size .round { font-size: 1.25rem; }
+  /* Each row is a full 44px target, with a slimmer control drawn inside it. */
+  .row { min-height: 44px; display: flex; align-items: center; gap: .6rem; font-size: var(--t-s); }
+  .row + .row { border-top: 1px solid var(--line); }
+  .name { flex: none; width: 4.4rem; color: var(--ink-2); }
+  .name.wide { flex: 1; width: auto; }
+  .half { flex: 1; min-width: 0; display: flex; align-items: center; gap: .6rem; }
+  .page-name { color: var(--ink-2); }
+
+  .pick { position: relative; flex: 1; min-width: 0; display: block; }
+  .pick::after { content: ''; position: absolute; right: .85rem; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid var(--ink-2); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+  .pick select, .half input { width: 100%; height: 36px; padding: 0 1.75rem 0 .75rem; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--paper-raised); color: var(--ink); font-size: 1rem; font-variant-numeric: tabular-nums; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
+  .half input { flex: 1; min-width: 0; padding-right: .75rem; -moz-appearance: textfield; appearance: textfield; }
+  .half input::-webkit-inner-spin-button { display: none; }
+
+  .seg { flex: 1; min-width: 0; display: flex; height: 36px; padding: 2px; border-radius: var(--radius-s); background: var(--paper-sunken); }
+  .seg label { position: relative; flex: 1; display: grid; }
+  .seg label::before { content: ''; position: absolute; inset: -6px 0; } /* the row's full height is tappable */
+  .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+  .seg span { display: grid; place-items: center; border-radius: calc(var(--radius-s) - 2px); font-size: .95rem; font-variant-numeric: tabular-nums; color: var(--ink-2); transition: background .15s, color .15s; }
+  .seg input:checked + span { background: var(--accent); color: var(--paper-raised); font-weight: 500; }
+
+  .row input[role='switch'] { flex: none; position: relative; width: 44px; height: 26px; margin: 0; border-radius: 26px; background: var(--ink-3); appearance: none; -webkit-appearance: none; transition: background .2s; }
+  .row input[role='switch']::before { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper-raised); transition: transform .2s; }
+  .row input[role='switch']:checked { background: var(--accent); }
+  .row input[role='switch']:checked::before { transform: translateX(18px); }
+
+  .size button { width: 44px; height: 36px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--paper-raised); color: var(--ink); font-size: 1.2rem; line-height: 1; }
+  .size button:disabled { opacity: .4; }
+  .row :is(select, input, button):focus-visible, .seg input:focus-visible + span { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
+  label.row, .seg label { cursor: pointer; }
+  @media (forced-colors: active) { .seg input:checked + span { outline: 2px solid; } }
   .source a { color: var(--accent-deep); }
 
   .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .25rem 1.25rem 1.5rem; }
   .wait { margin: 30vh auto 0; max-width: 340px; text-align: center; display: grid; gap: 1rem; }
   .page { font-family: 'Amiri Quran', 'IBM Plex Sans Arabic', serif; line-height: 2.3; text-align: justify; color: var(--ink); }
+  .printed { padding: 0; line-height: var(--row); overflow: hidden; }
+  .printed > :global(*) { height: var(--row); }
+  .printed .line { white-space: nowrap; }
+  /* Letters reach past their own line, so a line's highlight must tint the line
+     above it, never cover it: that is what multiply is for. */
+  .printed .line > span { display: inline-block; transform-origin: right; mix-blend-mode: multiply; }
+  .printed .centred { text-align: center; }
+  .printed .centred > span { transform-origin: center; }
+  .scroll:has(.printed) { padding: 10px 1rem; }
+  .page.printed h2 { margin: 0; padding-block: 0; line-height: 1; }
   .page h2 { display: flex; justify-content: space-between; align-items: center; margin: .75rem 0 .25rem; padding: .35rem .9rem; border-block: 1px solid var(--line-strong); font: 500 1rem/1.8 'IBM Plex Sans Arabic', sans-serif; color: var(--accent-deep); }
   .page h2 b { font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; }
   .basmalah { text-align: center; }
   .ayah { border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .end { color: var(--accent); white-space: nowrap; }
   .focus .ayah:not(.on) .words { color: var(--ink-3); }
-  .focus .ayah.on { background: var(--accent-soft); }
+  .focus .ayah.on { background: var(--accent-soft); mix-blend-mode: multiply; }
+  .printed.focus .ayah.on { background: linear-gradient(var(--accent-soft), var(--accent-soft)) center / 100% calc(var(--row) - 2px) no-repeat; }
   .hidden .ayah:not(.peek) .words { color: transparent !important; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 78% / 100% 1px no-repeat; user-select: none; -webkit-user-select: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
   nav { display: flex; justify-content: space-between; align-items: center; padding: 0 .5rem; border-top: 1px solid var(--line); }
@@ -306,17 +382,23 @@
   .end-row b { font-weight: 500; }
   .end-row .btn { padding-inline: .5rem; }
 
-  .strip { position: relative; display: flex; background: var(--paper-raised); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-  .bar { position: absolute; inset: -1px 0 auto; height: 3px; }
-  .bar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
-  .strip button { min-height: 76px; border: 0; background: none; -webkit-tap-highlight-color: transparent; color: var(--ink); }
-  .undo { width: 60px; display: grid; place-items: center; border-right: 1px solid var(--line) !important; }
+  /* The counter: a row of beads, and a button that says what a tap does. */
+  .strip { display: flex; align-items: stretch; background: var(--paper-raised); border-top: 1px solid var(--line-strong); padding-bottom: env(safe-area-inset-bottom); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .strip button { border: 0; background: none; -webkit-tap-highlight-color: transparent; color: var(--ink); }
+  .undo { flex: none; width: 52px; display: grid; place-items: center; }
   .undo svg { width: 20px; height: 20px; }
   .undo:disabled { color: var(--line-strong); }
-  .tap { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0 1.25rem; text-align: left; }
-  .tap:active { background: var(--accent-soft); }
-  .what { display: grid; min-width: 0; }
-  .what b { font-weight: 500; }
-  .n { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-  .n b { font-weight: 300; font-size: var(--t-2xl); color: var(--ink); }
+  .tap { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto 60px; align-items: center; gap: .45rem .9rem; padding: .7rem 1rem .7rem 0; text-align: left; }
+  .what { min-width: 0; display: grid; line-height: 1.3; }
+  .what b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .what .note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .n { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: var(--t-s); }
+  .n b { font-weight: 400; font-size: 1.75rem; line-height: 1; color: var(--ink); }
+  .beads { grid-column: 1 / 3; grid-row: 2; display: flex; gap: 4px; }
+  .beads i { flex: 1; max-width: 18px; height: 8px; border-radius: 8px; background: var(--line); transition: background .2s; }
+  .beads.many { gap: 2px; }
+  .beads i.next { background: var(--line-strong); }
+  .beads i.on { background: var(--accent); }
+  .plus { grid-column: 3; grid-row: 1 / 3; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--paper-raised); font-size: 1.35rem; font-weight: 500; box-shadow: 0 0 0 4px var(--accent-soft); transition: transform .12s; }
+  .tap:active .plus { transform: scale(.9); background: var(--accent-deep); }
 </style>
