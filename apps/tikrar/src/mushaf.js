@@ -171,7 +171,6 @@ export function readerState(raw) {
     reps: REPEATS.includes(r.reps) ? r.reps : 10,
     join: r.join !== false,
     lang: Object.hasOwn(LANGS, r.lang) ? r.lang : 'en',
-    meant: r.meant === true, // has opened a meaning before
     view: r.view === 'flow' ? 'flow' : 'mushaf',
     // One place for each masaar. The first version had a single 'portion'.
     hifz: drill(r.hifz ?? r.portion),

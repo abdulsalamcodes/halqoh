@@ -5,8 +5,9 @@ export function dialog(node, close) {
   document.body.style.overflow = 'hidden'
   node.focus()
   const onKey = e => {
-    if (e.key === 'Escape') { e.preventDefault(); close(); return }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return }
     if (e.key !== 'Tab') return
+    e.stopPropagation() // one dialog can open on top of another
     const items = [...node.querySelectorAll('button:not(:disabled), select, input, a[href], summary')].filter(x => x.offsetParent)
     const first = items[0], last = items.at(-1)
     if (e.shiftKey && (document.activeElement === first || document.activeElement === node)) { e.preventDefault(); last?.focus() }
